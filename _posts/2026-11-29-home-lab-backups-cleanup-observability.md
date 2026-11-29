@@ -35,15 +35,15 @@ internet.
 | ----- | ---- | ---- | ----- | ---- |
 | Encrypted config snapshot | Nightly | Lab configs, scripts, LaunchAgents, and app data in one archive | iCloud Drive and the NAS | 7 in iCloud, 14 on the NAS |
 | Restorable database dumps | Nightly, after the snapshot | Plain, per-app dumps you can load with one command | NAS, one dated folder per day | 14 days |
-| Time Machine | Daily | The whole Mac mini | NAS share with its own quota | Time Machine's own policy |
+| Time Machine | Daily | The whole always-on hub | NAS share with its own quota | Time Machine's own policy |
 
-Each layer answers a different question. "Can I rebuild the lab on a new Mini?"
+Each layer answers a different question. "Can I rebuild the lab on a new hub?"
 is the snapshot. "Can I get yesterday's Immich database back in five minutes?"
 is the dumps. "Can I get the whole machine back?" is Time Machine.
 
 ### Layer 1: the encrypted snapshot
 
-The nightly archive is encrypted before it leaves the Mini:
+The nightly archive is encrypted before it leaves the hub:
 
 ```bash
 # encrypt (pattern)
@@ -55,7 +55,7 @@ openssl enc -d -aes-256-cbc -pbkdf2 -iter 200000 -pass file:<key file> \
   -in lab-backup-YYYYMMDD-HHMMSS.tar.gz.enc | tar xz -C <restore dir>
 ```
 
-The key file stays on the Mini and is never committed to the config repo.
+The key file stays on the hub and is never committed to the config repo.
 Uptime Kuma's SQLite database is backed up with `sqlite3` inside its container
 rather than by copying the live file. A watchdog checks the
 local success stamp and alerts if the newest backup is more than two days old.
@@ -91,14 +91,14 @@ on failure. A restore looks like:
 gunzip -c immich_postgres.sql.gz | docker exec -i <immich-postgres-container> psql -U postgres -d postgres
 ```
 
-Streaming over SSH instead of writing to the macOS SMB mount also means the
-job does not need macOS privacy (TCC) access to the mounted volume.
+Streaming over SSH instead of writing to the host SMB mount also means the
+job does not need host privacy (TCC) access to the mounted volume.
 
 ### Layer 3: Time Machine
 
-Time Machine backs up the Mini to its own share on the NAS, encrypted, with a
+Time Machine backs up the hub to its own share on the NAS, encrypted, with a
 share quota so it cannot eat the volume. I set the interval to daily
-(`AutoBackupInterval 86400`) after it had been running hourly. macOS picks the
+(`AutoBackupInterval 86400`) after it had been running hourly. The OS picks the
 start time. Big, rebuildable folders are excluded with `tmutil addexclusion`:
 Ollama models, the Colima VM disks, the npm cache, and `~/Library/Caches`.
 
@@ -121,7 +121,7 @@ a cron job commit to a GitOps repo unattended.
 
 ## Disk cleanup: conservative on purpose
 
-The Mac mini has a small internal SSD and a lot of things that grow on it. The
+The always-on hub has a small internal SSD and a lot of things that grow on it. The
 cleanup job runs daily in the early morning at low priority (`Nice 10`,
 `LowPriorityIO`, `ProcessType Background`).
 
@@ -129,7 +129,7 @@ cleanup job runs daily in the early morning at low priority (`Nice 10`,
 
 - `brew cleanup -s` (`brew autoremove` is reported, never run).
 - Files in `~/Library/Caches` older than 30 days, for apps that are not
-  running. Browser, meeting, editor, Plex, Ollama, and Apple system caches are
+  running. Browser, meeting, editor, Plex, Ollama, and OS system caches are
   always skipped.
 - Log rotation in `~/Library/Logs`: logs over 50 MB keep their last 10 MB, and
   rotated logs older than 30 days are deleted. Plex logs are left alone.
@@ -160,7 +160,7 @@ if it freed at least 1 GiB or free space is still under 25 GiB.
 
 - **Pruning images inside Colima does not free host disk.** A manual
   `docker image prune -a` reclaimed about 11 GB inside the VM, but the VM's
-  sparse disk file on the Mac stayed the same size. `fstrim` inside the VM is
+  sparse disk file on the hub stayed the same size. `fstrim` inside the VM is
   what lets the host file shrink.
 - **Local Time Machine snapshots hold old blocks.** Freed space does not show up
   on the host until snapshots that reference those blocks are gone. The daily
@@ -173,8 +173,8 @@ if it freed at least 1 GiB or free space is still under 25 GiB.
 flowchart LR
   HA[Home Assistant] --> INF[(InfluxDB)]
   HM[Host metric collectors] --> INF
-  DOCK[Container logs] --> ALY[Alloy on the Mini]
-  MAC[macOS job logs] --> ALY
+  DOCK[Container logs] --> ALY[Alloy on the hub]
+  MAC[Hub job logs] --> ALY
   LAN[LAN syslog and remote shippers] --> ALY
   ALY -- scrubbed --> LOKI[(Loki<br/>localhost only)]
   INF --> GRAF[Grafana]
@@ -187,7 +187,7 @@ flowchart LR
 
 Home Assistant writes state changes to InfluxDB, and small collectors write host
 metrics (CPU, GPU, memory, disk, network, loaded models) to a separate bucket.
-Hosts that are allowed to be off, like the Windows PC, are polled by the Mini
+Hosts that are allowed to be off, like the GPU PC, are polled by the hub
 and simply have no data when they are off.
 
 Grafana dashboards are code. Python build scripts generate the dashboard JSON,
@@ -199,20 +199,20 @@ container restarted. It now swaps the contents in place.
 
 ### Logs
 
-- **Alloy is the only way in.** Alloy on the Mini collects container logs,
-  macOS job logs, Ollama logs, syslog from LAN devices, and pushes from small
+- **Alloy is the only way in.** Alloy on the hub collects container logs,
+  hub job logs, Ollama logs, syslog from LAN devices, and pushes from small
   shippers on other hosts. Remote shippers save their position only after a
-  successful push, so a busy Mini does not lose lines.
-- **Loki listens on localhost only.** Nothing off the Mini talks to Loki
+  successful push, so a busy hub does not lose lines.
+- **Loki listens on localhost only.** Nothing off the hub talks to Loki
   directly.
 - **Chunks on the NAS, WAL local.** Loki's chunks live on the NAS. The WAL,
-  active index, and caches stay on the Mini's SSD. Retention is 30 days.
+  active index, and caches stay on the hub's SSD. Retention is 30 days.
 - **Scrub before storage.** Every stream passes through a scrub stage that
   redacts authorization headers, values after keys like `token`, `password`,
   `api_key`, or `secret`, and anything shaped like a JWT. A leaked token in a log
   line never reaches disk.
 - **Drop the noise.** Two kinds of benign lines were a large share of all volume:
-  a macOS malloc warning from metric subprocesses (about 2,600 lines an hour) and
+  a host malloc warning from metric subprocesses (about 2,600 lines an hour) and
   successful Ollama health polls (about 240 lines an hour per host). Alloy drops
   both. Failures are still kept.
 
@@ -228,7 +228,7 @@ pages me.
 ### "Without exposing endpoints"
 
 None of this is published to the internet. Grafana, InfluxDB, Loki, Alloy, and
-Uptime Kuma are reachable only on the home network, and Loki only from the Mini
+Uptime Kuma are reachable only on the home network, and Loki only from the hub
 itself. That is also why this post has no screenshots: a dashboard of a home lab
 is a map of the home network.
 
@@ -236,12 +236,12 @@ is a map of the home network.
 
 Two different apps taught me the same thing. Home Assistant's recorder
 database was corrupted twice. Uptime Kuma's database failed `PRAGMA
-integrity_check`. Both lived on a bind mount from macOS into the Colima VM.
+integrity_check`. Both lived on a bind mount from the host into the Colima VM.
 
 Both were recovered with `sqlite3 .recover` and moved to Docker named volumes on
 the VM's own disk. Grafana and InfluxDB data are still on bind mounts and pass
 integrity checks, and they are next on the list to move during a maintenance
-window. If you run containers in a Mac VM, keep databases on volumes inside the
+window. If you run containers in a VM on the hub, keep databases on volumes inside the
 VM.
 
 ## Path A vs Path B
