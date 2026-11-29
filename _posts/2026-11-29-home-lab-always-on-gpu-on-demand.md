@@ -1,12 +1,12 @@
 ---
-title: "Always-On Mac mini, NAS, and a GPU PC That Is Allowed to Sleep"
+title: "Always-On Hub, NAS, and a GPU PC That Is Allowed to Sleep"
 description: >-
-  How my home lab keeps a small Mac mini and a NAS on 24/7, treats a Windows
-  RTX 5070 Ti desktop as an optional accelerator, and makes that desktop
+  How my home lab keeps a small always-on hub and a NAS on 24/7, treats a
+  GPU PC as an optional accelerator, and makes that desktop
   manageable without turning it into a server.
 date: 2026-11-29 08:01:00 -0600
 categories: [Homelab, Automation]
-tags: [homelab, automation, windows, macos, local-llm]
+tags: [homelab, automation, local-llm]
 permalink: /posts/home-lab-always-on-gpu-on-demand/
 mermaid: true
 social_title: |-
@@ -25,8 +25,7 @@ social_subtitle: Always-on hub · Optional GPU · No down alerts
 
 The obvious way to build a home lab with a good GPU is to make the GPU box the
 server. It has the most cores, the most RAM, and the card you actually want for
-local models. I went the other way. The always-on part of my lab is a small Mac
-mini and a NAS. The Windows desktop with the RTX 5070 Ti is an accelerator that
+local models. I went the other way. The always-on part of my lab is a small hub (10 cores, 16 GB RAM) and a NAS. The GPU PC (6 cores / 12 threads, 32 GB RAM, 16 GB GPU memory) is an accelerator that
 the lab uses when it is there and ignores when it is not.
 
 This post covers why, and the specific things I had to set up so a desktop can
@@ -34,12 +33,12 @@ join a lab without becoming a server.
 
 ## The hardware, by role
 
-| Role | Hardware (from my notes) | Runs |
+| Role | Resources | Runs |
 | ---- | ------------------------ | ---- |
-| Always-on hub | Mac mini M4, 16 GB RAM | Colima containers (Home Assistant, Open WebUI, Immich, Paperless, Grafana, InfluxDB, Uptime Kuma), n8n, Loki and Alloy, Ollama as the fallback, all LaunchAgent jobs |
-| Bulk storage | Synology DS920+, 4 x 16 TB in RAID 5 | Photo library, dashcam share, Loki chunks, overflow for the Mini |
-| GPU accelerator | Windows 11 desktop: Ryzen 5 5600X, 32 GB RAM, RTX 5070 Ti 16 GB | Preferred Ollama host, Immich machine learning, games |
-| Edge | Raspberry Pi in the truck | Dashcam archive to the NAS |
+| Always-on hub | 10 cores, 16 GB RAM | Colima containers (Home Assistant, Open WebUI, Immich, Paperless, Grafana, InfluxDB, Uptime Kuma), n8n, Loki and Alloy, Ollama as the fallback, all LaunchAgent jobs |
+| Bulk storage | 4 cores, 4 GB RAM, 4 x 16 TB in RAID 5 | Photo library, dashcam share, Loki chunks, overflow for the hub |
+| GPU accelerator | 6 cores / 12 threads, 32 GB RAM, 16 GB GPU memory | Preferred Ollama host, Immich machine learning, games |
+| Edge | Small computer in the truck | Dashcam archive to the NAS |
 
 ## Path A vs Path B
 
@@ -51,38 +50,38 @@ to every service.
 everything that must be up. The GPU box adds speed when it is on, and every
 GPU-backed path has a fallback on the hub.
 
-I run Path B. The Windows machine is my desktop first. I play games on it, it
+I run Path B. The GPU PC is my desktop first. I play games on it, it
 reboots for updates, and it is not on 24/7. If the lab depended on it, every
 one of those would be an outage. With Path B they are a performance change.
 
-The cost of Path B is that the fallback is slower. A 16 GB Mac mini runs the
+The cost of Path B is that the fallback is slower. The 16 GB hub runs the
 same small model the PC runs, but it is not going to keep up with a 16 GB GPU on
 the bigger model. I accept that. A slow answer at 3 AM is better than no answer
 because I shut my PC down.
 
 ## The always-on hub: what "always on" actually took
 
-"Always on" for a Mac mini took more than unchecking the sleep setting.
+"Always on" for the hub took more than unchecking the sleep setting.
 
 - **Power.** Restart after power loss is on, and I tested it by pulling the
-  plug. The Mini came back on its own. The NAS and the network gear are on
-  a UPS, and the Mini is joining them on it.
-- **Wired only.** I turned Wi-Fi off on the Mini after confirming the default
+  plug. The hub came back on its own. The NAS and the network gear are on
+  a UPS, and the hub is joining them on it.
+- **Wired only.** I turned Wi-Fi off on the hub after confirming the default
   route, LAN, NAS SSH, and internet all worked over Ethernet. One less path to
   reason about.
 - **Everything is a LaunchAgent.** Services, forwards, and scheduled jobs each
   have their own `launchd` job. Background jobs run with `ProcessType`
   `Background`, `LowPriorityIO`, and a `Nice` value, so they do not compete with
   interactive use.
-- **Ollama is tuned to be a fallback.** On the Mini, `OLLAMA_MAX_LOADED_MODELS=1`,
+- **Ollama is tuned to be a fallback.** On the hub, `OLLAMA_MAX_LOADED_MODELS=1`,
   `OLLAMA_NUM_PARALLEL=1`, and `OLLAMA_KEEP_ALIVE=2m`. A login job sets them with
   `launchctl setenv` and restarts the app once if the running server does not
-  have them. The Mini only needs to hold one small model, and it should let go
+  have them. The hub only needs to hold one small model, and it should let go
   of the memory quickly.
 
 ### The lesson that cost me a Zoom call
 
-The Mini froze for about five seconds at a time during a video call. The cause
+The hub froze for about five seconds at a time during a video call. The cause
 was not the lab services. Plex had just added a large TV library and was running
 intro and credits detection at normal priority, at roughly 368% CPU, while swap
 was already tight.
@@ -103,15 +102,15 @@ also a desktop needs a priority policy, not just more RAM.
 
 ## The GPU PC: joining the lab without becoming a server
 
-The Windows desktop needed to be reachable, observable, updatable, and
+The GPU PC needed to be reachable, observable, updatable, and
 restartable without me signing in. It also needed to never generate an alert
 just because it was off.
 
 ### Reachable after a reboot, without a sign-in
 
-- **OpenSSH Server, start type Automatic.** The Windows optional feature
+- **OpenSSH Server, start type Automatic.** The optional OS feature
   installs as Manual. One reboot left `sshd` Manual and stopped, which quietly
-  cut the Mini off. I set it back to Automatic and added a scheduled task that
+  cut the hub off. I set it back to Automatic and added a scheduled task that
   re-asserts the network profile, the firewall rule, and the service state at
   boot.
 - **Check connectivity after a reboot.** I verify that the hub can still reach
@@ -124,30 +123,30 @@ just because it was off.
 - **Fast Startup is off.** Fast Startup can skip a clean service start after a
   shutdown and power-on. A real Restart already does a full boot, so this only
   matters for the shut down and power on path.
-- **Wake-on-LAN.** The NIC has Wake on Magic Packet enabled, and the Mini can
+- **Wake-on-LAN.** The NIC has Wake on Magic Packet enabled, and the hub can
   send a magic packet from a script or from a Home Assistant button. I have not
   confirmed the BIOS settings for power-on after AC loss, so I do not rely on the
   PC coming back after an outage.
 - **A boot health check that never alerts.** About two minutes after startup, a
   SYSTEM task checks the services, tasks, and firewall rules and writes a log. I
-  can run the same check on demand from the Mini. It does not send
+  can run the same check on demand from the hub. It does not send
   notifications, because the PC being off or half-booted is a normal state.
 
 ### Observable, with no agent on the PC
 
-I did not install an exporter or a log shipper on Windows. The Mini pulls
+I did not install an exporter or a log shipper on the GPU PC. The hub pulls
 instead.
 
-- Every 30 seconds a Mini job does a 2 second TCP check on SSH. If the PC is off,
+- Every 30 seconds a hub job does a 2 second TCP check on SSH. If the PC is off,
   it writes nothing and logs one line per state change.
 - When the PC is up, the job runs a read-only PowerShell script over SSH that
   prints JSON: CPU, memory, page file, uptime, disks, disk I/O, network,
-  `nvidia-smi` GPU stats, GPU temperature, and which Ollama models are loaded.
-  The Mini writes that to InfluxDB with `host=windows`.
+  GPU stats, GPU temperature, and which Ollama models are loaded.
+  The hub writes that to InfluxDB under a host label for the desktop.
 - The same poller ships new System and Application event log entries at
   Warning and above, plus new Ollama server log lines, to Loki. Routine
   successful request lines are dropped. Record IDs and offsets are saved on the
-  Mini only after a successful push, so nothing is lost if the Mini is busy.
+  hub only after a successful push, so nothing is lost if the hub is busy.
   Logs written while the PC was off are picked up at the next boot.
 
 In Grafana the PC is just another value in the host dropdown. When there is no
@@ -155,7 +154,7 @@ data it shows OFFLINE. Nothing pages.
 
 ### Updatable, without wrecking a game
 
-The weekly lab update job includes a Windows step that runs over SSH:
+The weekly lab update job includes a desktop step that runs over SSH:
 
 - Ollama is upgraded with `winget` unless a model is loaded, then the boot task
   is restarted.
@@ -168,7 +167,7 @@ The weekly lab update job includes a Windows step that runs over SSH:
   the time.
 
 The weekly run is scheduled when the PC is usually off, so most weeks it logs
-one line and moves on. I can run the Windows step by hand from the Mini, with a
+one line and moves on. I can run the desktop step by hand from the hub, with a
 dry-run flag, any time the PC is up.
 
 ## Failure modes I have actually hit
@@ -177,9 +176,9 @@ dry-run flag, any time the PC is up.
 | ------------- | ---------------- | ----------- |
 | PC off | Routers skipped it after a short health check; metrics showed OFFLINE | Working as designed |
 | PC rebooted, nobody signed in | Ollama was down until sign-in | Boot-time `ollama serve` task with S4U |
-| Reboot reset `sshd` to Manual | Mini lost SSH, so metrics and updates stopped | Boot task that re-asserts service, profile, and firewall |
-| Game running | Models unloaded, callers failed over to the Mini | Gaming guard (part 2) |
-| Plex analysis on the Mini | Five second UI freezes | Background priority and a maintenance window |
+| Reboot reset `sshd` to Manual | Hub lost SSH, so metrics and updates stopped | Boot task that re-asserts service, profile, and firewall |
+| Game running | Models unloaded, callers failed over to the hub | Gaming guard (part 2) |
+| Plex analysis on the hub | Five second UI freezes | Background priority and a maintenance window |
 
 ## SA takeaway
 

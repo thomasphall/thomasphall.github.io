@@ -1,8 +1,8 @@
 ---
 title: "My Home Lab: One Always-On Hub and a GPU That Is Allowed to Sleep"
 description: >-
-  Series overview: how my home lab splits work between an always-on Mac mini,
-  a NAS, and a Windows GPU PC that is not on 24/7, plus the design rules that
+  Series overview: how my home lab splits work between an always-on hub,
+  a NAS, and a GPU PC that is not on 24/7, plus the design rules that
   keep it boring.
 date: 2026-11-29 08:00:00 -0600
 categories: [Homelab, Automation]
@@ -29,7 +29,7 @@ boring. Alert on things a human can act on, and nothing else. Keep secrets out
 of Git.
 
 My home lab used to ignore all of that. It started as "run Home Assistant on the
-Mac mini" and grew into local LLMs, a photo library with AI search, a dashcam
+always-on hub" and grew into local LLMs, a photo library with AI search, a dashcam
 archive, nightly backups, and a metrics and logging stack. At some point I
 noticed I had a platform with no platform rules, so I wrote some down and
 rebuilt around them.
@@ -44,25 +44,25 @@ required to be up.
 
 | Role | Machine | Always on? | What it does |
 | ---- | ------- | ---------- | ------------ |
-| Hub | Mac mini | Yes | Runs the containers (Home Assistant, Open WebUI, Immich, monitoring), n8n, a fallback Ollama, every scheduled job, and the backups |
-| Bulk storage | NAS | Yes | Photo library, dashcam share, log chunks, overflow for the Mini |
-| GPU accelerator | Windows desktop with an RTX 5070 Ti | No | Preferred host for local LLMs and Immich machine learning when it is on and not running a game |
-| Edge appliance | Raspberry Pi in the truck | No | Archives dashcam footage to the NAS when it is home |
+| Hub | 10 cores, 16 GB RAM | Yes | Runs the containers (Home Assistant, Open WebUI, Immich, monitoring), n8n, a fallback Ollama, every scheduled job, and the backups |
+| Bulk storage | 4 cores, 4 GB RAM, 4 x 16 TB in RAID 5 | Yes | Photo library, dashcam share, log chunks, overflow for the hub |
+| GPU accelerator | 6 cores / 12 threads, 32 GB RAM, 16 GB GPU memory | No | Preferred host for local LLMs and Immich machine learning when it is on and not running a game |
+| Edge appliance | Small computer in the truck | No | Archives dashcam footage to the NAS when it is home |
 
 ```mermaid
 flowchart LR
   subgraph AlwaysOn[Always on]
-    MINI[Mac mini hub<br/>containers, jobs, fallback LLM]
+    HUB[Always-on hub<br/>containers, jobs, fallback LLM]
     NAS[(NAS<br/>bulk storage)]
   end
   subgraph Optional[Allowed to be off]
-    WIN[Windows GPU PC<br/>preferred LLM and ML]
-    PI[Dashcam Pi]
+    GPU[GPU PC<br/>preferred LLM and ML]
+    EDGE[Dashcam computer]
   end
-  MINI -- SMB and SSH --> NAS
-  MINI -. prefer when up .-> WIN
-  WIN -. fail back .-> MINI
-  PI -. sync when home .-> NAS
+  HUB -- SMB and SSH --> NAS
+  HUB -. prefer when up .-> GPU
+  GPU -. fail back .-> HUB
+  EDGE -. sync when home .-> NAS
 ```
 
 Dashed lines are paths that are allowed to disappear. Nothing on the solid
@@ -73,13 +73,13 @@ lines depends on them.
 These are the rules the rest of the series keeps coming back to.
 
 1. **One machine has to be up. Everything else is optional.** Every GPU-backed
-   path has a fallback on the Mac mini. The GPU PC makes things faster. It never makes
+   path has a fallback on the always-on hub. The GPU PC makes things faster. It never makes
    them possible.
-2. **A machine that is allowed to be off does not page me.** The Windows PC has
+2. **A machine that is allowed to be off does not page me.** The GPU PC has
    no uptime monitor, no Home Assistant automation, and no Grafana alert. When
    it is off, dashboards say OFFLINE and that is the whole story.
 3. **Games win.** When I start a game, the lab gets out of the way: models
-   unload, the GPU services stop, and callers fail over to the Mini without
+   unload, the GPU services stop, and callers fail over to the hub without
    waiting on timeouts.
 4. **Databases stay on local disk. Bulk data goes to the NAS.** Photo originals
    and dashcam clips live on the NAS. Postgres, caches, and SQLite files do not.
@@ -95,12 +95,12 @@ These are the rules the rest of the series keeps coming back to.
 
 ## The series
 
-1. [Always-On Mac mini, NAS, and a GPU PC That Is Allowed to Sleep](/posts/home-lab-always-on-gpu-on-demand/):
+1. [Always-On Hub, NAS, and a GPU PC That Is Allowed to Sleep](/posts/home-lab-always-on-gpu-on-demand/):
    the hardware roles, and how a desktop joins a lab without becoming a server.
-2. [Local LLM Routing: Prefer the GPU, Fail Over to the Mini, Get Out of the Way for Games](/posts/local-llm-gpu-failover-gaming-guard/):
+2. [Local LLM Routing: Prefer the GPU, Fail Over to the Hub, Get Out of the Way for Games](/posts/local-llm-gpu-failover-gaming-guard/):
    two routers, a gaming guard, and a gate that answers 503 on purpose.
 3. [Immich with GPU Machine Learning, Local Failover, and a Storage Watch](/posts/immich-gpu-ml-failover-storage-watch/):
-   photo AI on the GPU when it is free, the Mini when it is not, and a
+   photo AI on the GPU when it is free, the hub when it is not, and a
    days-to-full forecast.
 4. [Estimating Powershare Backup Hours in Home Assistant](/posts/home-assistant-powershare-backup-hours/):
    the method, the published pack size, and a reserve floor.
