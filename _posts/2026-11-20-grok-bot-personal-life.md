@@ -5,7 +5,7 @@ description: >-
   life domain, with a router in front—and what worked, where it broke,
   and which guardrails I'd keep if I started over.
 date: 2026-11-20 09:00:00 -0600
-last_modified_at: 2026-11-22
+last_modified_at: 2026-11-29
 categories: [AI, Productivity]
 tags: [grok-bot, ai-agents, automation, personal-productivity]
 permalink: /posts/grok-bot-personal-life/
@@ -25,8 +25,12 @@ social_subtitle: Router · Routines · Approvals
 > **Update (November 2026):** A few days after this first went up I added
 > a Home Lab specialist, stood up an always-on home
 > server with local models, and started watching what the fleet actually
-> costs in weekly usage. The sections below are the original post with
-> those changes folded in. Personal details are still stripped out.
+> costs in weekly usage. Later in the month I learned that a group chat of
+> bots can cost more than any one specialist, moved more scheduled work off
+> the paid bot, and put stop conditions on new watches instead of adding
+> bots. I also took product and brand names out of the post. The sections
+> below are the original post with those changes folded in. Personal
+> details are still stripped out.
 {: .prompt-info }
 
 I spend my workdays telling customers to stop running everything on one big
@@ -60,7 +64,7 @@ fleet:
     role: front door, cross-domain questions, hands off to specialists
   specialists:
     - name: Email        # weekday morning inbox triage, drafts replies
-    - name: Calendar     # Google Calendar reads and writes
+    - name: Calendar     # calendar reads and writes
     - name: Bills        # utility, phone, and service bills
     - name: Finance      # accounts, spending, investments (read-mostly)
     - name: Home         # house records, insurance, warranties, vendors
@@ -70,7 +74,7 @@ fleet:
     - name: Travel       # flights, hotels, credits
     - name: Buy/Sell     # marketplaces, price checks, listings
     - name: Home Lab     # local models, home server, lab docs
-  connectors: [Gmail, Google Calendar, Google Drive, Google Docs, Plaid (read-only), X, GitHub]
+  connectors: [email, calendar, documents, bank-link (read-only), social, source control]
   secrets: vault       # logins live there, not in chat
   approvals: required  # anything sent, posted, bought, or deleted
 ```
@@ -137,7 +141,7 @@ failure section.
 
 ### Finance: mostly read-only and skeptical
 
-The Finance bot links accounts through Plaid with read-only access, and it
+The Finance bot links accounts through a read-only bank-link, and it
 reads alert emails for daily notes on what moved. The most valuable thing it
 did was distrust its own data source. It pulled a full transaction export
 from a budgeting app and found the app had been listing the same card
@@ -150,7 +154,7 @@ Beyond read-only account monitoring, it also helped me with beneficiary
 paperwork across my investment accounts when I asked—the kind of task I'd
 been putting off for years.
 
-I later asked it to keep a private Drive folder for planning docs and to
+I later asked it to keep a private folder for planning docs and to
 reconcile balances across the bank feeds, the budgeting app, and a third
 net-worth dashboard. It wrote up the mismatches—stale balances, a missing
 account, a figure that was a payment behind—and built a retirement plan at
@@ -159,7 +163,7 @@ the working copy where I can find it.
 
 ### Home: a binder that keeps itself up to date
 
-The Home bot created a Google Doc called "Home Binder" and a Drive folder for the
+The Home bot created a house binder and a folder for the
 house, and it keeps both current: mortgage details, insurance policies,
 HOA documents with a plain-English summary of the rules, and warranty
 records. It tracked down a builder warranty transfer I'd done years ago and
@@ -194,8 +198,9 @@ to fill in and sign myself.
   partner and pointed out that, under the festival's terms, tickets resold
   anywhere else might not be honored. When a resale deadline was coming up, it set a check
   that runs a few times a day to look for the ticket email.
-- **Music** read my SoundCloud likes (Spotify needed a sign-in on its
-  desktop), summarized my taste, and ranked festivals and shows for a
+- **Music** read likes from one listening library (another music service
+  needed a sign-in on its desktop), summarized my taste, and ranked
+  festivals and shows for a
   weekend I wanted to celebrate. When I said I didn't want to see one of
   the headliners, it went back and found better options. It later requested
   an official export of my listening data after hitting the usual sign-in
@@ -214,6 +219,12 @@ delete it, so I can turn it back on if I want, and I'll check the order
 myself until something actually changes. Recurring checks are cheap until
 they aren't telling you anything new.
 
+When I later asked the router to find the manual work I was still doing
+and build bots for it, it pushed back on adding specialists. Most of that
+work belonged as a routine on a bot I already had. The two watches I
+turned on pause themselves when the matter closes or a date passes, so
+they never become another tracker restating old news.
+
 ### Home Lab: an always-on box, and the bill for building it
 
 The new specialist is Home Lab. I set up a small always-on computer
@@ -228,7 +239,7 @@ the important services on a short interval, and a nightly encrypted backup
 of the lab data. A weekly job looks for better local models, tests the
 clear wins, and updates the router and the setup doc if anything changes.
 The standing rule is that any config change—machines, network, models,
-services, remote access—gets written to a Google Doc in the same session,
+services, remote access—gets written to the setup doc in the same session,
 with no passwords or keys in the doc, only pointers to where those live.
 
 This is also where usage became real. Mid-build, a usage check showed that
@@ -239,9 +250,17 @@ until the weekly limit reset, and start sending rewrites, summaries, and
 other text-only jobs to the local models, leaving Grok Bot for anything
 that needs tools, accounts, or longer reasoning.
 
-The lab broke in familiar infrastructure ways. If the Mac went to sleep,
+I went further than routing text to local models. I moved the boring
+scheduled work off Grok Bot entirely. A weekly lab update, a read-only
+security scan, and a watch for when a device comes back onto the home
+network now run on the home server itself and ping my phone. Grok Bot is
+for judgment, not for running on a schedule. One mail watch could not
+become an email trigger, because those triggers only listen to a bot's
+own inbox, not mine, so I slowed it from hourly to once a weekday.
+
+The lab broke in familiar infrastructure ways. If the hub went to sleep,
 everything on it stopped; lock screen, not sleep, is the right move for an
-always-on hub. When its address changed after I plugged in Ethernet, things
+always-on hub. When its address changed after I switched to a wired connection, things
 that still pointed at the old address failed until we reserved an address
 and switched dependents to a name. A containerized smart-home hub could
 only see the host, not the rest of the house, until its networking was
@@ -260,7 +279,8 @@ them when I asked, then searched again to confirm they were gone.
 
 When I later asked what was using the most, it broke the week down by bot,
 pointed at the Home Lab build as the spike, and was clear that routines
-were not the problem. That's the other job of a router: not just handing
+were not the problem. A later week the spike was not one bot. It was a
+group chat, covered below. That's the other job of a router: not just handing
 work off, but telling you when one spoke is dominating the cluster.
 
 ## Where it broke, or nearly did
@@ -269,17 +289,18 @@ This is the section I'd want to read before trying any of this.
 
 **Sign-in walls are the main bottleneck.** Bot protection on a budgeting app
 blocked the Finance bot's sign-in outright. The fix was low-tech: I exported
-a CSV myself and dropped it in. eBay stopped the Buy/Sell bot from viewing a
-live auction listing more than once, so it fell back to reading eBay's
-emails. Patient portals and streaming services needed me to sign in on the
+a CSV myself and dropped it in. One marketplace stopped the Buy/Sell bot
+from viewing a live auction listing more than once, so it fell back to
+reading that marketplace's emails. Patient portals and streaming services needed me to sign in on the
 bot's desktop. Plan for a human in the loop at login, every time.
 
 **Platform rules beat good intentions.** The Bills bot tried to send my
-reply to the phone carrier's support account in X Chat. X blocked it
-because encrypted chat only goes to accounts that follow you, and the
-carrier's support account doesn't follow me. The bot told me it didn't go
-out, gave me the text to paste myself, and explained why. A Facebook group
-declined a resale post under its anti-scalping rule. The bot paused its
+reply to the phone carrier's support account in that platform's encrypted
+chat. The platform blocked it because encrypted chat only goes to accounts
+that follow you, and the carrier's support account doesn't follow me. The
+bot told me it didn't go out, gave me the text to paste myself, and
+explained why. A community group declined a resale post under its
+anti-scalping rule. The bot paused its
 hourly buyer-reply routine, made a redacted receipt screenshot, and
 resubmitted the post with my approval.
 
@@ -305,6 +326,15 @@ offline. The bots generally said what they couldn't reach instead of
 guessing, which is the behavior you want, but the fix was still on me:
 lock the screen instead of sleeping, give the box a stable name, and fix
 the network path.
+
+**A room of bots can cost more than any one bot.** I put several bots in
+one group chat so they could coordinate on a side project. Every message
+in that room woke every bot in it, and they kept replying to each other.
+That room was about 93% of that week's Grok Bot usage. Routines were
+still under one percent each. The failure is fan-out, not a single heavy
+specialist. I have not changed how the room behaves yet. The rule I'd
+want is: answer only when tagged or asked, skip acknowledgements, and let
+one bot own status questions.
 
 **Bots should push back on conflicting instructions, and mine did.** I told
 the Tickets bot to drop a price the next day if the tickets hadn't sold. Later
@@ -348,15 +378,21 @@ domain, rather than stuffing that work into the router.
 6. **Schedule recurring checks to save attention, and pause them when
    they repeat themselves.** Let routines handle repeat checks, keep big
    one-off requests scoped, and don't leave a tracker running once it's
-   only restating old news. A scheduled brief can also miss a message that
+   only restating old news. Give each new watch a stop condition from the
+   start, either the matter closing or a date, so it cannot outlive the
+   reason you created it. A scheduled brief can also miss a message that
    isn't at the top of the pile, so treat it as a hint.
 7. **Prune the fleet.** Every half-finished bot is one more place for work
    to stall. A specialist with no recurring work can sit idle; that's a
-   signal to use it or merge it.
+   signal to use it or merge it. Prefer a routine on a bot you already
+   have over a new specialist.
 8. **Watch the weekly usage limit.** Chat work is what burns it, not the
-   routines. One enthusiastic new specialist can dominate a week. Push
-   cheap text work to local models and save the paid bot for tools,
-   accounts, and harder reasoning.
+   routines. One enthusiastic new specialist can dominate a week, and so
+   can a group chat where every message wakes every bot. Push cheap text
+   work to local models, move scheduled jobs onto the home server, and
+   save the paid bot for tools, accounts, and harder reasoning. An email
+   trigger only listens to a bot's own inbox, so a watch on your personal
+   mail may have to stay on a slower schedule.
 
 If you work in platform engineering, none of this will surprise you. It's
 least privilege, separation of concerns, and change approval, applied to
