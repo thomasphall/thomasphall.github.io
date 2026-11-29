@@ -31,9 +31,8 @@ email, and pulled out the asks that paid off, the ones that didn't, and the
 ones that are still open. This post is the guide I wish I'd had at the start:
 where to point a bot first, what to say, and how to tell whether it worked.
 
-I'm leaving out the dollar figures. They're mine, they'd distract from the
-point, and your bills won't look like my bills anyway. What carries over is
-the pattern.
+I'm leaving out the dollar figures. They're mine, and your bills won't look like
+mine anyway. What carries over is the pattern.
 
 ## Why bother
 
@@ -48,13 +47,13 @@ started with "go check" rather than "I think something's wrong."
 
 ## How to count so you don't fool yourself
 
-Before you start, decide how you'll score it. I sort every result into five
-buckets:
+Before you start, decide how you'll score it. I keep these five categories separate and track
+recurring savings bill by bill.
 
 - **Money back.** A refund or credit you can see on a statement.
-- **Confirmed by the company.** They agreed in writing, but you haven't seen it
-  on a bill yet.
-- **Pending.** Requested or promised, not received.
+- **Confirmed by the company.** The company agreed in writing to a refund or a
+  lower rate. You're waiting for it to show up on a statement or bill.
+- **Pending.** You've made a request and are waiting for a decision.
 - **Avoided.** You didn't buy or pay for something. Nothing came back to you.
 - **Future.** A reminder is set. It only saves money if you act when it fires.
 
@@ -85,7 +84,8 @@ promotional price ends.
 provider's own account page advertising my plan for less than I was paying,
 used that as leverage, and stopped to ask before accepting. The provider
 applied the lower price, and a later check of my plan showed the new rate.
-I'm still going to confirm it on a real bill.
+That puts it in the confirmed bucket. Once the next bill arrives, I'll compare
+the plan charge with the old one and record what I actually saved that month.
 
 ### Look for money you're already owed
 
@@ -96,14 +96,13 @@ I'm still going to confirm it on a real bill.
 > short follow-up for each one asking for the amount, where it was sent, and
 > when.
 
-**What done looks like:** the money on a statement. Until then, it's pending,
-and it should have a watch on it with a stop condition.
+**What done looks like:** the money on a statement. Keep a reminder open until you see the refund there.
 
 **What happened when I tried it:** I'd cancelled a policy months earlier and
 never saw the refund. The bot drafted the follow-up with the signed
 cancellation form attached. The reply said the original check had been mailed
-and never cashed, and that they'd reissue it. I haven't confirmed the new one
-arrived, so it stays pending, and a weekday watch is chasing it.
+and never cashed, and that they'd reissue it. That puts the refund in the confirmed bucket. I still have a weekday reminder
+to follow up until I see the deposit on my statement.
 
 ### Check where your bills actually go
 
@@ -122,7 +121,7 @@ gone unpaid with fees piling up. The bot found them, showed me the real
 total, paid after I approved it, and moved AutoPay to a payment method with
 no monthly fee. Not a saving, but it stopped the problem from getting bigger.
 
-### Put annual fees and contract end dates on a reminder
+### Set reminders for annual fees and contract renewals
 
 **What to ask:**
 
@@ -153,11 +152,11 @@ contract end date. Both of those are future savings, not money yet.
 **What done looks like:** a list where every booking is either refunded,
 credited, or cancelled for free, with deadlines on your calendar.
 
-**What happened when I tried it:** the router came back booking by booking.
-One flight was refunded, one came back as airline credit instead of cash, and
-it had already reminded me about a hotel's free cancellation deadline, which I
-made. That airline credit ended up paying for a later flight in full, the
-[booking I mentioned in the first post](/posts/grok-bot-personal-life/#tickets-music-and-travel-the-fun-stuff).
+**What happened when I tried it:** the bot checked each booking. One flight was
+refunded, and the other became an airline credit. The bot had already reminded
+me about the hotel's free cancellation deadline, so I cancelled in time. I
+later used the credit to pay in full for the
+[flight I mentioned in the first post](/posts/grok-bot-personal-life/#tickets-music-and-travel-the-fun-stuff).
 Credits only count if you use them.
 
 ### Ask before you buy anything with a monthly price
@@ -182,15 +181,16 @@ that is money back. It's money I didn't start spending.
 **What to ask:**
 
 > Compare my filed return from last year to the receipts and statements in my
-> documents. Flag any deduction I paid for but didn't claim, estimate what an
+> documents. Flag any expenses I paid that might qualify for a deduction I
+> missed. Estimate what an
 > amended return would change, and prepare it for my review. Don't file
 > anything without asking.
 
 **What done looks like:** an amended return you reviewed and approved, filed,
 and eventually a refund. That takes months.
 
-**What happened when I tried it:** a bot found a sales tax I'd paid but left off
-my itemized deductions and prepared the amended return. It went in. Nothing
+**What happened when I tried it:** a bot found sales tax I'd paid but left off
+my itemized deductions and prepared the amended return. The amended return was filed. Nothing
 has come back yet, so this is firmly in the pending bucket.
 
 ## Path A vs Path B: one-off disputes or recurring fixes?
@@ -229,7 +229,7 @@ Some companies say no, and a bot can't change that.
   card transactions and showing duplicate subscriptions that didn't exist. If
   I'd trusted it, I'd have cancelled things I wasn't paying for twice.
 
-## More ideas to ask your bot
+## More questions to ask your bot
 
 Each of these came out of something I actually asked:
 
@@ -248,8 +248,9 @@ Each of these came out of something I actually asked:
   they don't match."
 - "Before I resell these tickets, check the event's terms. Is there an official
   resale option, and will tickets resold elsewhere still be honored?"
-- "Watch my email for the refund they promised, nudge me if nothing comes after
-  a few business days, and stop watching once it lands."
+- "Watch my email for updates on the refund. If nothing comes within a few
+  business days, remind me to follow up. Keep the reminder open until I confirm
+  the money arrived."
 - "Reconcile my budgeting app against my bank and card feeds and tell me what's
   double-counted or stale before I act on anything it says."
 - "Check whether that fee or insurance is still on my statement before you tell
@@ -259,8 +260,8 @@ Each of these came out of something I actually asked:
 
 - **Avoided is not saved.** Talking you out of a membership is valuable, but no
   money moved. Keep it in its own column.
-- **Promised is not received.** Put a watch with a stop condition on every
-  pending refund, and don't count it until it's on a statement.
+- **Promised is not received.** Keep a reminder open for each refund until
+  you see it on a statement.
 - **The bot finds it. You still close it.** Every result here needed me to
   approve an offer, accept an agreement, sign, or send. Keep approvals on
   anything that spends or commits money.
@@ -271,7 +272,7 @@ Each of these came out of something I actually asked:
   having when they do.
 - **Recurring beats one-off.** Fix the monthly prices and fees first.
 - **Make it show the source.** Every claim should point to a bill, an email, or a
-  transaction. If it can't, it goes in the pending bucket.
+  transaction. If you can't verify it, leave it out of the total.
 
 If you work in platform engineering, this is the same thing you'd do with a
 cloud bill: find the recurring spend, question the defaults, put reviews on
