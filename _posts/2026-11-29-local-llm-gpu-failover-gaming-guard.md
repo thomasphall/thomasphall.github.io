@@ -1,8 +1,8 @@
 ---
-title: "Local LLM Routing: Prefer the GPU, Fail Over to the Mini, Get Out of the Way for Games"
+title: "Local LLM Routing: Prefer the GPU, Fail Over to the Hub, Get Out of the Way for Games"
 description: >-
-  How my home lab routes local LLM requests to a Windows RTX 5070 Ti first, falls
-  back to a Mac mini, and uses a gaming guard plus a 503 gate so a game never
+  How my home lab routes local LLM requests to a GPU PC first, falls
+  back to an always-on hub, and uses a gaming guard plus a 503 gate so a game never
   waits on a model and a model never waits on a timeout.
 date: 2026-11-29 08:02:00 -0600
 categories: [Homelab, AI]
@@ -23,15 +23,15 @@ social_subtitle: Ollama · Open WebUI · n8n · Gaming guard
 > my own notes at the time of writing.
 {: .prompt-info }
 
-The lab has one GPU worth using for local models: an RTX 5070 Ti with 16 GB in
-my Windows desktop. It is also the card I game on, and the PC is not on all the
-time. The Mac mini is always on, but it is much slower on anything bigger than a
+The lab has one GPU worth using for local models: a 16 GB GPU in
+my desktop (6 cores / 12 threads, 32 GB RAM). It is also the card I game on, and the PC is not on all the
+time. The always-on hub (10 cores, 16 GB RAM) is always on, but it is much slower on anything bigger than a
 small model.
 
 So the routing rule is simple to say and took a few tries to get right:
 
-1. Prefer the Windows GPU when it is on and not gaming.
-2. Otherwise use the Mac mini.
+1. Prefer the GPU PC when it is on and not gaming.
+2. Otherwise use the always-on hub.
 3. When a game starts, get off the GPU immediately, and make every caller fail
    over without waiting on a timeout.
 4. When the game ends, come back on your own.
@@ -40,8 +40,8 @@ So the routing rule is simple to say and took a few tries to get right:
 
 | Host | Small and image prompts | Big or reasoning prompts |
 | ---- | ----------------------- | ------------------------ |
-| Windows PC (RTX 5070 Ti 16 GB) | `qwen3.5:9b` | `gpt-oss:20b` |
-| Mac mini (fallback) | `qwen3.5:9b` | `qwen3.5:9b` |
+| GPU PC (6 cores / 12 threads, 32 GB RAM, 16 GB GPU memory) | `qwen3.5:9b` | `gpt-oss:20b` |
+| Always-on hub (10 cores, 16 GB RAM, fallback) | `qwen3.5:9b` | `qwen3.5:9b` |
 
 Measured on the PC at 8k context, both models fully on the GPU:
 
@@ -80,15 +80,15 @@ and why, and the elapsed seconds.
 ```mermaid
 flowchart TD
   REQ[Request] --> CLS{Small, big,<br/>or image?}
-  CLS -- small --> W1[Windows qwen3.5:9b]
-  CLS -- big --> W2[Windows gpt-oss:20b]
-  CLS -- image --> M3[Mac mini qwen3.5:9b]
-  W1 -- down or gaming --> M1[Mac mini qwen3.5:9b]
-  W2 -- down or gaming --> M2[Mac mini qwen3.5:9b]
-  M3 -- down --> W3[Windows qwen3.5:9b]
+  CLS -- small --> W1[GPU PC qwen3.5:9b]
+  CLS -- big --> W2[GPU PC gpt-oss:20b]
+  CLS -- image --> M3[Hub qwen3.5:9b]
+  W1 -- down or gaming --> M1[Hub qwen3.5:9b]
+  W2 -- down or gaming --> M2[Hub qwen3.5:9b]
+  M3 -- down --> W3[GPU PC qwen3.5:9b]
 ```
 
-Images go to the Mini first because `gpt-oss` is not used for images and both
+Images go to the hub first because `gpt-oss` is not used for images and both
 `qwen` hosts handle vision.
 
 ### Classifying without burning a model call
@@ -97,10 +97,10 @@ In Open WebUI, classification is heuristics by default. A prompt is "big" if it
 has a code fence or indented code, looks like source code, is long (2,500
 characters, 400 words, or 4,000 characters of total context), or contains
 phrases like "step by step," "stack trace," "refactor," or "design a system."
-Everything else is "small." An optional LLM classifier on the Mini exists, but
+Everything else is "small." An optional LLM classifier on the hub exists, but
 its timeout defaults to zero, which turns it off.
 
-The n8n router does call a classifier model on the Mini, but only when the
+The n8n router does call a classifier model on the hub, but only when the
 caller did not name a route. Scripts that already know what they want pass
 `model: small`, `model: big`, or a specific host, and skip it.
 
@@ -148,7 +148,7 @@ Stopping Ollama on the PC is not enough on its own. A caller that tries to
 connect to a stopped service waits for a timeout, and a caller that reaches a
 busy PC at the wrong moment might still send work to the GPU.
 
-So on the Mini, everything reaches the PC through a small local gate instead of
+So on the hub, everything reaches the PC through a small local gate instead of
 going straight to the PC's address. The gate:
 
 - Polls the guard's status every 2 seconds, with a short HTTP timeout and an
@@ -159,19 +159,19 @@ going straight to the PC's address. The gate:
 - Serves its own status JSON for Home Assistant, which is how the gaming state
   shows up on the lab dashboard.
 
-The 503 is the point. Both routers treat it as "host down" and move to the Mini
+The 503 is the point. Both routers treat it as "host down" and move to the hub
 right away.
 
-There is a second reason the Mini-local hop exists at all. n8n runs as a
-`launchd`-started Node process, and macOS Local Network privacy blocked it from
+There is a second reason the hub-local hop exists at all. n8n runs as a
+`launchd`-started Node process, and the host Local Network privacy blocked it from
 opening LAN connections. A forward that listens on localhost sidesteps that,
 and the gate took over that job.
 
 ### Home Assistant Assist gets its own failover proxy
 
 Home Assistant's local Assist talks to one Ollama URL. For that, a small proxy
-on the Mini forwards each HTTP request to the PC through the gate, and if no
-valid HTTP response comes back, retries the same request on the Mini's Ollama.
+on the hub forwards each HTTP request to the PC through the gate, and if no
+valid HTTP response comes back, retries the same request on the hub's Ollama.
 
 The detail that matters: the proxy waits up to 120 seconds for response
 headers before failing over. A PC that is up but loading a model can take a
@@ -184,7 +184,7 @@ means two machines doing the same work.
 moves on when it does not answer. Simple, no extra component, and it handles
 "PC off" perfectly.
 
-**Path B: a central gate that knows about gaming.** One component on the Mini
+**Path B: a central gate that knows about gaming.** One component on the hub
 knows the PC's real state and answers 503 when the GPU is spoken for.
 
 I run both. Client-side health checks handle the off and crashed cases. The
@@ -197,7 +197,7 @@ GPU and you also play games on it, you want Path B.
 From my notes, with a forced "fake game":
 
 - Ollama stopped within one guard check.
-- n8n `model: windows` answered through the Mini fallback in about 10 seconds.
+- n8n `model: windows` answered through the hub fallback in about 10 seconds.
 - The Open WebUI Auto health check on the PC failed in about 2 seconds and
   moved on.
 - After forcing gaming off and the 45 second cooldown, Ollama and Immich ML
@@ -225,5 +225,5 @@ Next: [part 3, Immich with GPU machine learning and a storage watch](/posts/immi
 ## Related posts
 
 - [Home lab series overview](/posts/home-lab-overview/)
-- [Part 1: Always-on Mac mini, NAS, and a GPU PC](/posts/home-lab-always-on-gpu-on-demand/)
+- [Part 1: Always-on hub, NAS, and a GPU PC](/posts/home-lab-always-on-gpu-on-demand/)
 - [What I'd Let an AI Agent Touch on OpenShift 5](/posts/openshift-5-lightspeed-agent-access/)

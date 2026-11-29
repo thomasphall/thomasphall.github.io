@@ -228,7 +228,7 @@ battery charged and discharged sensors. I changed it with `energy/save_prefs`,
 with no restart.
 
 **Do not keep the recorder database on a virtiofs bind mount.** My Home
-Assistant runs in a Colima VM. With the config folder bind-mounted from macOS,
+Assistant runs in a Colima VM. With the config folder bind-mounted from the host,
 the recorder's SQLite file was corrupted twice ("database disk image is
 malformed"), which broke statistics and made the Energy tab spin forever. I
 recovered it with `sqlite3 .recover`, merged the older statistics back, and

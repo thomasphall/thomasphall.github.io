@@ -6,7 +6,7 @@ description: >-
   hourly quota prune) that keep it from happening again.
 date: 2026-11-29 08:05:00 -0600
 categories: [Homelab, Automation]
-tags: [homelab, tesla, synology, storage, automation]
+tags: [homelab, tesla, storage, automation]
 permalink: /posts/dashcam-archive-retention-quota-prune/
 social_title: |-
   The dashcam share
@@ -23,7 +23,7 @@ social_subtitle: SentryUSB · NAS quota · Retention jobs
 {: .prompt-info }
 
 In [Tesla Sentry to Synology NAS with a Raspberry Pi](/posts/tesla-sentry-synology-archive/)
-I covered getting dashcam and Sentry clips off the truck: a Raspberry Pi running
+I covered getting dashcam and Sentry clips off the truck: a small computer in the truck running
 SentryUSB pretends to be the USB drive, and when the truck is home it syncs the
 footage over Wi-Fi to a dedicated share on the NAS.
 
@@ -35,8 +35,8 @@ next, because an archive with no retention policy is just a slow-motion outage.
 The archive stopped working and nothing broke loudly.
 
 The dashcam share had a quota of about 1 TB. When the share reached it, new
-writes from the Pi failed with "No space left on device." The NAS volume itself
-had tens of terabytes free, so every volume-level check was green. The Pi kept
+writes from the truck computer failed with "No space left on device." The NAS volume itself
+had tens of terabytes free, so every volume-level check was green. The truck computer kept
 trying, left 0-byte temp files behind, and the newest complete clip on the NAS
 stayed weeks old.
 
@@ -48,8 +48,8 @@ Two lessons before any code:
 
 1. **Watch the share quota, not just the volume.** A quota is a second, smaller
    disk you can fill.
-2. **Alert on freshness, not just on errors.** The Pi's failure was only visible
-   on the Pi. "Newest clip is too old" caught it from the NAS side.
+2. **Alert on freshness, not just on errors.** The truck computer's failure was only visible
+   on that device. "Newest clip is too old" caught it from the NAS side.
 
 I raised the share quota to 5 TB. That bought time, not a policy. Then I wrote
 two jobs.
@@ -122,7 +122,7 @@ counts before you set thresholds as a fraction of a quota.
 
 ## Running it from the hub, over SSH
 
-Neither job runs on the NAS. Both run on the always-on Mac mini as LaunchAgents
+Neither job runs on the NAS. Both run on the always-on hub as LaunchAgents
 and act over SSH as a non-admin NAS user:
 
 - The NAS's own task scheduler and root-only quota tools were not available to
@@ -132,7 +132,7 @@ and act over SSH as a non-admin NAS user:
   recycle bin and freed nothing.
 - Both jobs still check the share's recycle bin and remove only leftovers of
   folders they just pruned, if any landed there.
-- Logs go to the Mini's log folder, which Loki already collects (part 6).
+- Logs go to the hub's log folder, which Loki already collects (part 6).
 
 ## Path A vs Path B
 
@@ -155,7 +155,7 @@ including a projection of when it would reach 90% of its quota at the current
 7 day growth rate. If that projection is inside 14 days, I get a push before the
 prune ever has to run.
 
-One more note from testing: the Pi's built-in Wi-Fi tops out around 80 to 100
+One more note from testing: the truck computer's built-in Wi-Fi tops out around 80 to 100
 Mbps, which matches the archive rate SentryUSB reports. A big backlog is not
 a quick sync. If the truck sleeps before the sync finishes, the rest
 waits for next time. Retention has to assume the archive is sometimes behind.
