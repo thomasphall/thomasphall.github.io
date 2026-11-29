@@ -16,8 +16,7 @@ social_label: Homelab
 social_subtitle: Immich · GPU ML offload · Days-to-full
 ---
 
-
-> Personal site note: views expressed here are my own and do not necessarily
+> Personal site note: The views expressed here are my own and do not necessarily
 > represent Red Hat or any other organization. Part 3 of my
 > [home lab series](/posts/home-lab-overview/). No photos, people, or library
 > stats in this one.
@@ -64,7 +63,7 @@ and Immich sees the real 64-bit numbers. The host mount stays for other uses.
 
 ### Memory limits, and the day they bit
 
-The stock Immich compose file stays untouched so upgrades are a file swap. A
+I keep the stock Immich Compose file as shipped so I can replace it during upgrades. A
 separate override sets restart policies and memory limits so Immich cannot
 crowd out Home Assistant, Grafana, Open WebUI, and Paperless in the same VM:
 
@@ -120,7 +119,7 @@ instead:
 - The same model revision setting as the hub's container, so the two sides
   run the same models.
 - `MACHINE_LEARNING_MODEL_TTL=300`: the process exits after 5 idle minutes to
-  free VRAM, and a runner loop restarts it on the next need.
+  free VRAM, and a runner loop restarts it when it is needed again.
 
 The runner is a scheduled task that starts at logon and idles while a pause
 flag file exists. That flag is what the gaming guard from
@@ -130,7 +129,7 @@ signed in. That is fine for this machine.
 
 ### The hub side
 
-The hub reaches the GPU PC ML service through an SSH local forward kept alive
+The hub reaches the ML service on the GPU PC through an SSH tunnel kept open
 by a LaunchAgent (`ExitOnForwardFailure`, `ServerAliveInterval 10`). That means
 no new desktop firewall rule: the service only listens on the PC's localhost.
 
@@ -148,16 +147,16 @@ Warm latency measured from the Immich server container:
 
 | Task | GPU PC | Hub container |
 | ---- | ------------------- | ------------------ |
-| Face detect and recognize (6 faces) | about 0.06 s | about 0.6 s |
+| Face detection and recognition (6 faces) | about 0.06 s | about 0.6 s |
 | CLIP visual embedding | about 0.02 s | about 0.11 s |
 
-With forced gaming mode, Immich ML on the PC stopped in about a second, Immich
-marked the GPU PC URL unhealthy, and the hub answered. After the guard's
-45 second cooldown, the GPU PC service came back and was marked healthy again.
+When I forced gaming mode on, the ML service on the PC stopped in about a
+second. Immich marked that endpoint unhealthy, and the hub took over. After
+the guard’s 45-second cooldown, the service restarted and passed its health check.
 
 ### The fallback that was quietly broken
 
-When I tested failover, faces stopped working on the fallback. The hub's model
+When I tested failover, face recognition failed on the hub. The hub's model
 cache had a half-downloaded face recognition model (missing its weights file).
 Clearing that cache folder fixed it. Test your fallback with the primary
 actually down. A fallback that has never served traffic is a guess.
@@ -207,7 +206,7 @@ and 7 days (newest sample against the one nearest the window start). Then:
 days_until_full = free_space / growth_rate_7d
 ```
 
-It uses the 24 hour rate until it has two days of history. The dashcam share
+It uses the 24-hour rate until it has two days of history. The dashcam share
 also gets a projection against its quota, which ties into
 [part 5](/posts/dashcam-archive-retention-quota-prune/).
 
@@ -221,13 +220,13 @@ combined push per run:
 - A volume is projected to be full within 14 days. Growth under 0.2 GB per day
   is ignored.
 - A directory is growing fast: at or above a per-host daily limit and fast
-  enough to fill its volume within 90 days, or at least 4x its prior 7 day rate
+  enough to fill its volume within 90 days, or at least 4x its prior 7-day rate
   and at least 1 GB per day.
 - The dashcam share would reach 90% of its quota within 14 days.
 - A weekly summary on Sunday morning: every volume, the quota, and the top five
   growers.
 
-A host that is offline or stale never alerts. That keeps the "allowed to be
+The monitor skips alerts for hosts that are offline or whose data is stale. That keeps the "allowed to be
 off" rule from part 1.
 
 The watcher deletes nothing. The one hook it has: if the hub drops under
@@ -237,8 +236,8 @@ covers it.
 
 ## SA takeaway
 
-Capacity planning is a rate problem, not a percentage problem. "84% full" tells
-you nothing without "growing how fast." Track growth over two windows, alert on
+When a disk is 84% full, I want to know how fast it is filling and how much
+time I have to act. Track growth over two windows, alert on
 days-to-full, and keep the thing that measures separate from the thing that
 deletes. It is the same reason I would never let a capacity dashboard on a
 cluster also own the eviction policy.

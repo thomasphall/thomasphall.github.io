@@ -16,18 +16,15 @@ social_label: Homelab
 social_subtitle: Verified backups · Allowlisted cleanup · Grafana and Loki
 ---
 
-
-> Personal site note: views expressed here are my own and do not necessarily
+> Personal site note: The views expressed here are my own and do not necessarily
 > represent Red Hat or any other organization. Part 6 of my
 > [home lab series](/posts/home-lab-overview/). No endpoints, ports, or
 > dashboard screenshots on purpose.
 {: .prompt-info }
 
 The first five posts are about things the lab does. This one is about the
-three things that keep it from becoming a pile of unknown state: backups that
-are verified, a cleaner that cannot delete the wrong thing, and enough
-observability to know what happened without publishing any of it to the
-internet.
+three things I rely on when something goes wrong: verified backups, a cleanup
+job with a list of what it may delete, and logs and metrics I can read on the LAN.
 
 ## Backups: three layers, three purposes
 
@@ -35,7 +32,7 @@ internet.
 | ----- | ---- | ---- | ----- | ---- |
 | Encrypted config snapshot | Nightly | Lab configs, scripts, LaunchAgents, and app data in one archive | Local and off-site storage | Separate retention policies |
 | Restorable database dumps | Nightly, after the snapshot | Per-app dumps you can restore independently | Backup storage | 14 days |
-| Time Machine | Daily | The whole always-on hub | Dedicated backup storage with a quota | Time Machine's own policy |
+| Time Machine | Daily | The entire hub | Dedicated backup storage with a quota | Time Machine's own policy |
 
 Each layer answers a different question. "Can I rebuild the lab on a new hub?"
 is the snapshot. "Can I get yesterday's Immich database back in five minutes?"
@@ -76,12 +73,12 @@ database." So a second nightly job creates a separate restore point for each app
 The part I care about most is the verification:
 
 1. Stream the files into a temporary backup folder.
-2. Verify a `MANIFEST.sha256` at the destination, plus `gzip -t` on every archive.
+2. At the destination, check the files against `MANIFEST.sha256` and run `gzip -t` on each gzip archive.
 3. Only then finalize the day's folder.
 4. Prune folders older than 14 days **only after a verified run**. A failed
    night never deletes a good old backup.
 
-Folders are mode 700 and files 600. The job updates a "last backup" sensor in
+The job sets permissions to `700` for folders and `600` for files. The job updates a "last backup" sensor in
 Home Assistant with status, size, and item count, and pushes to my phone only
 on failure. A restore looks like:
 
@@ -98,8 +95,8 @@ Ollama models, the Colima VM disks, the npm cache, and `~/Library/Caches`.
 
 ### The config repo
 
-The lab config also lives in a private Git repo, and that repo is the reason I
-am comfortable having it at all. A sync script:
+I also keep the lab configuration in a private Git repo. Before anything lands
+there, my sync script:
 
 1. Copies an **allowlist** of files (compose files, scripts, LaunchAgents,
    Home Assistant YAML, dashboards).
@@ -123,7 +120,7 @@ cleanup job runs daily in the early morning at low priority (`Nice 10`,
 
 - `brew cleanup -s` (`brew autoremove` is reported, never run).
 - Files in `~/Library/Caches` older than 30 days, for apps that are not
-  running. Browser, meeting, editor, Plex, Ollama, and OS system caches are
+  running. Browser, meeting, editor, Plex, Ollama, and system caches are
   always skipped.
 - Log rotation in `~/Library/Logs`: logs over 50 MB keep their last 10 MB, and
   rotated logs older than 30 days are deleted. Plex logs are left alone.
@@ -185,9 +182,9 @@ Hosts that are allowed to be off, like the GPU PC, are polled by the hub
 and simply have no data when they are off.
 
 Grafana dashboards are code. Python build scripts generate the dashboard JSON,
-an organize script files each one into a folder, and Grafana provisions them
+a separate script puts each dashboard in its folder, and Grafana provisions them
 from disk with `foldersFromFilesStructure: true`, re-reading every 60 seconds.
-One gotcha: my organize script used to replace the dashboards directory, and
+One gotcha: the folder script used to replace the dashboards directory, and
 Grafana's bind mount kept pointing at the old, now-empty directory until the
 container restarted. It now swaps the contents in place.
 
@@ -203,8 +200,7 @@ container restarted. It now swaps the contents in place.
   active index, and caches stay on the hub's SSD. Retention is 30 days.
 - **Scrub before storage.** Every stream passes through a scrub stage that
   redacts authorization headers, values after keys like `token`, `password`,
-  `api_key`, or `secret`, and anything shaped like a JWT. A leaked token in a log
-  line never reaches disk.
+  `api_key`, or `secret`, and anything shaped like a JWT. Alloy redacts matching values before sending the log line to Loki.
 - **Drop the noise.** Two kinds of benign lines were a large share of all volume:
   a host malloc warning from metric subprocesses (about 2,600 lines an hour) and
   successful Ollama health polls (about 240 lines an hour per host). Alloy drops
@@ -212,7 +208,7 @@ container restarted. It now swaps the contents in place.
 
 ### Alerts
 
-Uptime Kuma checks the lab services every 60 seconds with 2 retries, and posts
+Uptime Kuma checks the lab services every 60 seconds with two retries and sends
 a webhook to Home Assistant when a monitor goes down or comes back. Home
 Assistant cannot watch itself, which is why Kuma is the primary service check.
 Alerts from Kuma, the backup watchdog, the storage watch, and the cleanup jobs
@@ -254,10 +250,8 @@ enough.
 
 ## SA takeaway
 
-Backups you have not verified are hopes, cleanup without an allowlist is a
-future incident, and observability you publish is an attack surface. Verify
-before you prune, list exactly what a cleaner may touch, scrub secrets before
-logs hit disk, and keep the dashboards on the inside. Those are the same rules I
+Verify backups before pruning old copies. List exactly what the cleaner may
+delete, scrub secrets before logs reach Loki, and keep dashboards on the LAN. Those are the same rules I
 would bring to an OpenShift platform review, just at a much smaller scale.
 
 ## Related posts

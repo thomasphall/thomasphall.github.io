@@ -1,9 +1,8 @@
 ---
 title: "Always-On Hub, NAS, and a GPU PC That Is Allowed to Sleep"
 description: >-
-  How my home lab keeps a small always-on hub and a NAS on 24/7, treats a
-  GPU PC as an optional accelerator, and makes that desktop
-  manageable without turning it into a server.
+  How I keep the hub and NAS running around the clock and manage the gaming
+  desktop as an optional accelerator.
 date: 2026-11-29 08:01:00 -0600
 categories: [Homelab, Automation]
 tags: [homelab, automation, local-llm]
@@ -16,28 +15,26 @@ social_label: Homelab
 social_subtitle: Always-on hub · Optional GPU · No down alerts
 ---
 
-
-> Personal site note: views expressed here are my own and do not necessarily
+> Personal site note: The views expressed here are my own and do not necessarily
 > represent Red Hat or any other organization. Part 1 of my
 > [home lab series](/posts/home-lab-overview/). Hostnames, addresses, and
 > accounts are stripped.
 {: .prompt-info }
 
 The obvious way to build a home lab with a good GPU is to make the GPU box the
-server. It has the most cores, the most RAM, and the card you actually want for
-local models. I went the other way. The always-on part of my lab is a small hub (10 cores, 16 GB RAM) and a NAS. The GPU PC (6 cores / 12 threads, 32 GB RAM, 16 GB GPU memory) is an accelerator that
-the lab uses when it is there and ignores when it is not.
+server. My desktop has the most RAM and the card I want for local models.
+I went the other way. A small hub runs the services, and a NAS stores the bulk
+data. The lab uses the desktop GPU whenever I can spare it.
 
-This post covers why, and the specific things I had to set up so a desktop can
-join a lab without becoming a server.
+Here is what I had to set up so the desktop could join the lab on those terms.
 
 ## The hardware, by role
 
 | Role | Resources | Runs |
 | ---- | ------------------------ | ---- |
 | Always-on hub | 10 cores, 16 GB RAM | Colima containers (Home Assistant, Open WebUI, Immich, Paperless, Grafana, InfluxDB, Uptime Kuma), n8n, Loki and Alloy, Ollama as the fallback, all LaunchAgent jobs |
-| Bulk storage | 4 cores, 4 GB RAM, 4 x 16 TB in RAID 5 | Photo library, dashcam share, Loki chunks, overflow for the hub |
-| GPU accelerator | 6 cores / 12 threads, 32 GB RAM, 16 GB GPU memory | Preferred Ollama host, Immich machine learning, games |
+| Bulk storage | 4 cores, 4 GB RAM, four 16 TB drives in RAID 5 | Photo library, dashcam share, Loki chunks, overflow for the hub |
+| GPU accelerator | 6 cores, 12 threads, 32 GB RAM, 16 GB GPU memory | Preferred Ollama host, Immich machine learning, games |
 | Edge | Small computer in the truck | Dashcam archive to the NAS |
 
 ## Path A vs Path B
@@ -50,13 +47,13 @@ to every service.
 everything that must be up. The GPU box adds speed when it is on, and every
 GPU-backed path has a fallback on the hub.
 
-I run Path B. The GPU PC is my desktop first. I play games on it, it
-reboots for updates, and it is not on 24/7. If the lab depended on it, every
-one of those would be an outage. With Path B they are a performance change.
+I run Path B. The GPU PC is my desktop first. I play games on it, reboot it
+for updates, and shut it down. When I do, requests take longer on the hub,
+but the services stay up.
 
 The cost of Path B is that the fallback is slower. The 16 GB hub runs the
 same small model the PC runs, but it is not going to keep up with a 16 GB GPU on
-the bigger model. I accept that. A slow answer at 3 AM is better than no answer
+the bigger model. I accept that. A slow answer at 3 a.m. is better than no answer
 because I shut my PC down.
 
 ## The always-on hub: what "always on" actually took
@@ -116,7 +113,7 @@ just because it was off.
 - **Check connectivity after a reboot.** I verify that the hub can still reach
   the services it needs.
 - **Ollama starts at boot, not at logon.** A scheduled task runs `ollama serve`
-  at startup after a 45 second delay. It runs as my user with S4U, so it needs
+  at startup after a 45-second delay. It runs as my user with S4U, so it needs
   no stored password and no interactive login. If the Ollama API already answers,
   the script waits on that process instead of starting a second server. The
   task restarts the process up to 10 times if it crashes.
@@ -147,17 +144,17 @@ instead.
   Warning and above, plus new Ollama server log lines, to Loki. Routine
   successful request lines are dropped. Record IDs and offsets are saved on the
   hub only after a successful push, so nothing is lost if the hub is busy.
-  Logs written while the PC was off are picked up at the next boot.
+  After the next boot, the poller resumes from its saved position.
 
-In Grafana the PC is just another value in the host dropdown. When there is no
-data it shows OFFLINE. Nothing pages.
+In Grafana, the PC is just another value in the host dropdown. When there is no
+data, the dashboard shows OFFLINE. Nothing pages.
 
 ### Updatable, without wrecking a game
 
 The weekly lab update job includes a desktop step that runs over SSH:
 
-- Ollama is upgraded with `winget` unless a model is loaded, then the boot task
-  is restarted.
+- If no model is loaded, the job upgrades Ollama with `winget` and restarts
+  the boot task.
 - Every other `winget` upgrade is applied one package at a time, silently.
 - The whole step is skipped when GPU use is 40% or more, because that probably
   means I am playing something.
@@ -178,7 +175,7 @@ dry-run flag, any time the PC is up.
 | PC rebooted, nobody signed in | Ollama was down until sign-in | Boot-time `ollama serve` task with S4U |
 | Reboot reset `sshd` to Manual | Hub lost SSH, so metrics and updates stopped | Boot task that re-asserts service, profile, and firewall |
 | Game running | Models unloaded, callers failed over to the hub | Gaming guard (part 2) |
-| Plex analysis on the hub | Five second UI freezes | Background priority and a maintenance window |
+| Plex analysis on the hub | Five-second UI freezes | Background priority and a maintenance window |
 
 ## SA takeaway
 

@@ -15,24 +15,23 @@ social_label: Homelab
 social_subtitle: SentryUSB · NAS quota · Retention jobs
 ---
 
-
-> Personal site note: views expressed here are my own and do not necessarily
+> Personal site note: The views expressed here are my own and do not necessarily
 > represent Red Hat or any other organization. Part 5 of my
 > [home lab series](/posts/home-lab-overview/). This is about footage from my
 > own vehicle on my own NAS. Paths and names are generic.
 {: .prompt-info }
 
-In [Tesla Sentry to Synology NAS with a Raspberry Pi](/posts/tesla-sentry-synology-archive/)
-I covered getting dashcam and Sentry clips off the truck: a small computer in the truck running
-SentryUSB pretends to be the USB drive, and when the truck is home it syncs the
-footage over Wi-Fi to a dedicated share on the NAS.
+In [my earlier post on archiving Sentry footage](/posts/tesla-sentry-synology-archive/),
+I described how I get dashcam and Sentry clips off the truck. A small computer
+running SentryUSB acts as the USB drive. When the truck is home, the computer
+syncs the footage over Wi-Fi to a dedicated share on the NAS.
 
 That post ended at "the clips land on the NAS." This one is about what happens
 next, because an archive with no retention policy is just a slow-motion outage.
 
 ## The outage
 
-The archive stopped working and nothing broke loudly.
+The first sign of trouble was the date on the newest clip.
 
 The dashcam share had a quota of about 1 TB. When the share reached it, new
 writes from the truck computer failed with "No space left on device." The NAS volume itself
@@ -42,14 +41,13 @@ stayed weeks old.
 
 What caught it was a daily footage staleness check in Home Assistant. It
 compares the newest complete clip from each camera source against an age
-limit. The dashcam source was far past its 7 day limit, so it alerted.
+limit. The dashcam source was far past its 7-day limit, so it alerted.
 
 Two lessons before any code:
 
 1. **Watch the share quota, not just the volume.** A quota is a second, smaller
    disk you can fill.
-2. **Alert on freshness, not just on errors.** The truck computer's failure was only visible
-   on that device. "Newest clip is too old" caught it from the NAS side.
+2. **Alert on freshness, not just on errors.** Only the computer in the truck logged the write errors. "Newest clip is too old" caught it from the NAS side.
 
 I raised the share quota to 5 TB. That bought time, not a policy. Then I wrote
 two jobs.
@@ -65,14 +63,14 @@ SentryUSB writes the usual TeslaCam layout on the share:
 | `SentryClips/` | Sentry Mode events | Event folders, `YYYY-MM-DD_HH-MM-SS` |
 | `backups/` | SentryUSB config backups | Never touched |
 
-The dates in the folder names are what both jobs use for age.
+Both jobs use the date in each folder name to determine its age.
 
 ## Job 1: 90-day RecentClips rotation (nightly)
 
 RecentClips is the bulk of the footage and the least valuable. The nightly job:
 
-- Deletes only `RecentClips/YYYY-MM-DD` folders whose **name** is more than 90
-  days old in America/Chicago time. Age comes from the folder name, not file
+- Deletes a `RecentClips/YYYY-MM-DD` folder only if the **date in its name**
+  is more than 90 days ago in the America/Chicago time zone. Age comes from the folder name, not file
   mtimes.
 - Never touches `SavedClips`, `SentryClips`, `backups`, or anything outside
   `RecentClips`.
@@ -82,16 +80,15 @@ RecentClips is the bulk of the footage and the least valuable. The nightly job:
 
 ## Job 2: quota prune (hourly)
 
-The rotation keeps the share in check on a normal month. The quota prune is
+The rotation keeps the share in check during a normal month. The quota prune is
 the safety net for an abnormal one, like a long road trip or a burst of Sentry
 events. It runs at 15 minutes past every hour:
 
 - If share usage is below 90% of the quota, it logs and exits.
 - At or above 90%, it deletes the **oldest dated folders across RecentClips,
   SavedClips, and SentryClips** until usage is at or below 85%.
-- It always keeps folders newer than 7 days, so an in-progress sync and recent
-  events are never touched. If that is not enough to get under 85%, it logs a
-  warning and leaves the new footage alone.
+- It always keeps folders newer than 7 days, so recent events are protected while they
+  sync. If usage is still above 85%, it logs a warning and leaves the new footage alone.
 - It only deletes folders that look like clip folders (dated names, with the
   video and event files SentryUSB writes). `backups` and other files are off
   limits.
@@ -116,8 +113,8 @@ push_if_deleted()
 
 ### Quota units are not what the UI says
 
-The NAS UI says "5 TB." The old "1 TB" quota blocked writes at 1000 GiB. So
-the prune treats 5 TB as 5000 GiB (5 x 1000 x 1024^3 bytes). Check how your NAS
+The NAS UI says "5 TB." The old "1 TB" quota blocked writes at 1,000 GiB. So
+the prune treats 5 TB as 5,000 GiB (5 × 1,000 × 1,024³ bytes). Check how your NAS
 counts before you set thresholds as a fraction of a quota.
 
 ## Running it from the hub, over SSH
@@ -126,7 +123,7 @@ Neither job runs on the NAS. Both run on the always-on hub as LaunchAgents
 and act over SSH as a non-admin NAS user:
 
 - The NAS's own task scheduler and root-only quota tools were not available to
-  that user, and I did not want to hand it admin.
+  that user, and I wanted to keep that account unprivileged.
 - A local `rm` on the NAS **bypasses the SMB recycle bin**, so deleted footage
   frees quota immediately. Deleting over an SMB mount would have moved it to the
   recycle bin and freed nothing.
@@ -152,7 +149,7 @@ I run Path B, mostly because Path A could not do the quota math without admin.
 The read-only storage watch from
 [part 3](/posts/immich-gpu-ml-failover-storage-watch/) tracks this share too,
 including a projection of when it would reach 90% of its quota at the current
-7 day growth rate. If that projection is inside 14 days, I get a push before the
+7-day growth rate. If that projection is inside 14 days, I get a push before the
 prune ever has to run.
 
 One more note from testing: the truck computer's built-in Wi-Fi tops out around 80 to 100
@@ -164,7 +161,7 @@ waits for next time. Retention has to assume the archive is sometimes behind.
 
 Retention is part of the design, not cleanup you add later. Decide three things
 up front: the normal policy (90 days of rolling footage), the emergency policy
-(oldest first above 90%, down to 85%, never the last 7 days), and the signal that
+(oldest first at or above 90%, down to 85%, preserving the last 7 days), and the signal that
 tells you the pipeline has stopped (freshness, not errors). It is the same
 conversation I have about log and backup retention on a cluster: the volume is
 fine until the quota you forgot about is not.
@@ -173,6 +170,6 @@ Next: [part 6, backups, disk cleanup, and observability](/posts/home-lab-backups
 
 ## Related posts
 
-- [Tesla Sentry to Synology NAS with a Raspberry Pi](/posts/tesla-sentry-synology-archive/)
-- [Archiving Blink Camera Clips to a Synology NAS](/posts/blink-camera-synology-archive/)
+- [Archiving Sentry footage on a NAS](/posts/tesla-sentry-synology-archive/)
+- [Archiving camera clips on a NAS](/posts/blink-camera-synology-archive/)
 - [Home lab series overview](/posts/home-lab-overview/)

@@ -15,8 +15,7 @@ social_label: Homelab
 social_subtitle: Home Assistant · Powershare · Template sensors
 ---
 
-
-> Personal site note: views expressed here are my own and do not necessarily
+> Personal site note: The views expressed here are my own and do not necessarily
 > represent Red Hat or any other organization. Part 4 of my
 > [home lab series](/posts/home-lab-overview/). This is a planning estimate, not
 > an outage guarantee. There are no live readings from my truck or house in
@@ -32,15 +31,15 @@ the assumptions written on the sensor itself.
 ## What Home Assistant gives you, and what it does not
 
 With the Tesla Fleet integration, Home Assistant sees the energy site and the
-vehicle. For this estimate, the useful entities are:
+vehicle. For this estimate, I use these readings:
 
-- The vehicle's **battery level** (state of charge, as a percent).
+- The vehicle's **battery level** (state of charge, as a percentage).
 - The site's **house load power** (kW, instantaneous).
 - The site's **home usage** energy (kWh, with long-term statistics).
-- The site's **battery charged and discharged** energy, which with Powershare
-  is the truck feeding the house.
+- The site's **battery charged** and **battery discharged** energy readings.
+  During an outage with Powershare active, discharged energy is energy the truck supplies to the house.
 
-What it does not give you: the pack's kWh capacity, or energy remaining in kWh.
+The integration gives me neither the pack capacity nor the remaining energy in kWh.
 In my setup, the backup reserve setting also had no usable value in Home
 Assistant. So two of the inputs have to be assumptions, and the sensor should
 say so.
@@ -66,10 +65,10 @@ where it came from. If I ever get a better figure, I change it in one place.
 
 ### 2. Only count charge above the stop floor
 
-Powershare stops at 20% battery, so the energy below 20% is not available to
-the house. The estimate counts only state of charge above 20%. At 20% or below,
+I assume Powershare stops at 20% state of charge, so the estimate counts
+only energy above that reserve. At 20% or below,
 usable energy is zero, not negative. This is the single biggest correction. A
-naive "123 kWh times SoC" overstates backup by a fifth of the pack.
+naive "123 kWh times SoC" counts the reserved energy as available.
 
 ### 3. Use three load windows, not one
 
@@ -82,14 +81,14 @@ one number is misleading. I compute hours against three loads:
 | 24 hours | Recorder energy change for home usage, divided by elapsed hours | A typical day |
 | 7 days | Same, over a week | A conservative planning figure |
 
-The 24 hour and 7 day loads come from **recorder statistics** (the change in the
+The 24-hour and 7-day loads come from **recorder statistics** (the change in the
 home usage energy sensor divided by the elapsed hours), not from averaging
 instantaneous power samples. Energy over time is a more accurate average than
 sampled power.
 
 ## The sensors
 
-Below is the pattern as template sensors. Entity ids are placeholders. Map them
+Below is the pattern as template sensors. Entity IDs are placeholders. Map them
 to whatever your integration created.
 
 {% raw %}
@@ -197,19 +196,18 @@ usable_kWh = 123 * (60 - 20) / 100 = 49.2 kWh
 backup_h   = 49.2 / 1.5            = 32.8 hours
 ```
 
-Without the 20% floor you would get 123 x 0.60 / 1.5 = 49.2 hours, which is
+Without the 20% floor, the same calculation gives 123 × 0.60 / 1.5 = 49.2 hours, which is
 50% too optimistic. That is the whole argument for the floor.
 
 ## The caveats, written down
 
-The sensor is a planning number. These are the ways it is wrong, and which
-direction:
+Several factors can push the estimated runtime above or below the actual runtime:
 
-- **Optimistic: it is measured at the house meter.** Inverter and conversion
-  losses are not a live figure, so real runtime is somewhat shorter.
-- **Pessimistic: the averages include EV charging.** The 24 hour and 7 day loads
+- **Conversion losses can shorten runtime.** The load reading comes from the
+  house meter. The estimate does not account for energy lost in the inverter.
+- **Pessimistic: the averages include EV charging.** The 24-hour and 7-day loads
   include energy the wall connector used to charge the truck. During a real
-  outage the truck is not charging, so typical-day backup hours look a bit worse
+  outage, the truck is not charging, so typical-day backup hours look a bit worse
   than reality.
 - **Ceiling: Powershare has a continuous power limit.** Tesla lists up to 11.5 kW
   continuous. A house load above that is not something the truck can carry,

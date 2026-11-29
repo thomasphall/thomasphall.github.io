@@ -16,15 +16,14 @@ social_label: Homelab
 social_subtitle: Always-on hub · GPU on demand · NAS for bulk
 ---
 
-
-> Personal site note: views expressed here are my own and do not necessarily
+> Personal site note: The views expressed here are my own and do not necessarily
 > represent Red Hat or any other organization. This is a personal home lab, not
 > a reference architecture. I have stripped hostnames, addresses, accounts, and
 > anything that maps my house.
 {: .prompt-info }
 
-I spend my workdays telling customers the same few things. Know which component
-has to be up and which ones are allowed to fail. Make failover automatic and
+I spend my workdays telling customers the same few things. Know which components
+have to be up and which ones are allowed to fail. Make failover automatic and
 boring. Alert on things a human can act on, and nothing else. Keep secrets out
 of Git.
 
@@ -34,19 +33,18 @@ archive, nightly backups, and a metrics and logging stack. At some point I
 noticed I had a platform with no platform rules, so I wrote some down and
 rebuilt around them.
 
-This series is the result. It is practitioner notes, not a product review, and
-every number in it is from my own lab notes.
+These posts draw on my lab notes, including the measurements I took along the way.
 
 ## The roles
 
-There are four kinds of machine. Each one has a job, and only one of them is
-required to be up.
+The hub runs the services, and the NAS holds the bulk data. Both stay on.
+The GPU PC and the dashcam computer can be offline.
 
 | Role | Machine | Always on? | What it does |
 | ---- | ------- | ---------- | ------------ |
 | Hub | 10 cores, 16 GB RAM | Yes | Runs the containers (Home Assistant, Open WebUI, Immich, monitoring), n8n, a fallback Ollama, every scheduled job, and the backups |
-| Bulk storage | 4 cores, 4 GB RAM, 4 x 16 TB in RAID 5 | Yes | Photo library, dashcam share, log chunks, overflow for the hub |
-| GPU accelerator | 6 cores / 12 threads, 32 GB RAM, 16 GB GPU memory | No | Preferred host for local LLMs and Immich machine learning when it is on and not running a game |
+| Bulk storage | 4 cores, 4 GB RAM, four 16 TB drives in RAID 5 | Yes | Photo library, dashcam share, log chunks, overflow for the hub |
+| GPU accelerator | 6 cores, 12 threads, 32 GB RAM, 16 GB GPU memory | No | Preferred host for local LLMs and Immich machine learning when it is on and not running a game |
 | Edge appliance | Small computer in the truck | No | Archives dashcam footage to the NAS when it is home |
 
 ```mermaid
@@ -131,5 +129,5 @@ that are allowed to be off.
 ## Related posts
 
 - [One Bot per Domain: Running My Personal Life on Grok Bot](/posts/grok-bot-personal-life/)
-- [Tesla Sentry to Synology NAS with a Raspberry Pi](/posts/tesla-sentry-synology-archive/)
-- [Archiving Blink Camera Clips to a Synology NAS](/posts/blink-camera-synology-archive/)
+- [Archiving Sentry footage on a NAS](/posts/tesla-sentry-synology-archive/)
+- [Archiving camera clips on a NAS](/posts/blink-camera-synology-archive/)

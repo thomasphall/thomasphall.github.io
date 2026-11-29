@@ -1,7 +1,7 @@
 ---
 title: "Local LLM Routing: Prefer the GPU, Fail Over to the Hub, Get Out of the Way for Games"
 description: >-
-  How my home lab routes local LLM requests to a GPU PC first, falls
+  How my home lab routes text requests to a GPU PC first, falls
   back to an always-on hub, and uses a gaming guard plus a 503 gate so a game never
   waits on a model and a model never waits on a timeout.
 date: 2026-11-29 08:02:00 -0600
@@ -16,34 +16,32 @@ social_label: Homelab
 social_subtitle: Ollama · Open WebUI · n8n · Gaming guard
 ---
 
-
-> Personal site note: views expressed here are my own and do not necessarily
+> Personal site note: The views expressed here are my own and do not necessarily
 > represent Red Hat or any other organization. Part 2 of my
 > [home lab series](/posts/home-lab-overview/). Model names and speeds are from
 > my own notes at the time of writing.
 {: .prompt-info }
 
-The lab has one GPU worth using for local models: a 16 GB GPU in
-my desktop (6 cores / 12 threads, 32 GB RAM). It is also the card I game on, and the PC is not on all the
-time. The always-on hub (10 cores, 16 GB RAM) is always on, but it is much slower on anything bigger than a
-small model.
+My desktop has a 16 GB GPU, and I use it for both local models and games.
+I also shut the PC down when I am done. The hub stays on, but it takes much
+longer to answer a prompt with anything larger than a small model.
 
 So the routing rule is simple to say and took a few tries to get right:
 
-1. Prefer the GPU PC when it is on and not gaming.
-2. Otherwise use the always-on hub.
+1. For text requests, try the GPU PC first when it is on and no game is running.
+2. If the PC is unavailable, use the hub. For image requests, try the hub first.
 3. When a game starts, get off the GPU immediately, and make every caller fail
    over without waiting on a timeout.
-4. When the game ends, come back on your own.
+4. After the game ends and the cooldown expires, resume GPU routing automatically.
 
 ## The models
 
 | Host | Small and image prompts | Big or reasoning prompts |
 | ---- | ----------------------- | ------------------------ |
-| GPU PC (6 cores / 12 threads, 32 GB RAM, 16 GB GPU memory) | `qwen3.5:9b` | `gpt-oss:20b` |
+| GPU PC (6 cores, 12 threads, 32 GB RAM, 16 GB GPU memory) | `qwen3.5:9b` | `gpt-oss:20b` |
 | Always-on hub (10 cores, 16 GB RAM, fallback) | `qwen3.5:9b` | `qwen3.5:9b` |
 
-Measured on the PC at 8k context, both models fully on the GPU:
+I measured each model on the PC with an 8K context window and the model fully loaded on the GPU:
 
 | Model | VRAM used | Generation | Cold load |
 | ----- | --------- | ---------- | --------- |
@@ -93,7 +91,7 @@ Images go to the hub first because `gpt-oss` is not used for images and both
 
 ### Classifying without burning a model call
 
-In Open WebUI, classification is heuristics by default. A prompt is "big" if it
+In Open WebUI, the default classifier uses a few rules. A prompt is "big" if it
 has a code fence or indented code, looks like source code, is long (2,500
 characters, 400 words, or 4,000 characters of total context), or contains
 phrases like "step by step," "stack trace," "refactor," or "design a system."
@@ -107,9 +105,8 @@ caller did not name a route. Scripts that already know what they want pass
 ### Health checks that cost almost nothing
 
 Each candidate gets a short check against `/api/version`, then `/api/tags`.
-The PC gets a 1 second budget in Open WebUI and 2 seconds in n8n. Other hosts
-get 3 seconds. An off or gaming PC costs about 1 to 2 seconds before the
-request moves on.
+The PC gets a 1-second budget in Open WebUI and 2 seconds in n8n. Other hosts
+get 3 seconds. When the PC is off or running a game, the request moves on after about 1 to 2 seconds.
 
 A host that passes the health check can still fail mid-request. The Auto pipe
 waits up to 45 seconds for the first token, then retries the same request on
@@ -138,8 +135,8 @@ When it sees a game, it:
 4. Publishes `gaming: true` in a small status JSON, both as a file and from a
    tiny local HTTP status endpoint.
 
-After the game exits, it waits 45 seconds, so switching games does not flap,
-then starts Ollama and Immich ML again. A stale pause flag is cleared whenever
+After the game exits, the guard waits 45 seconds before restarting Ollama and
+Immich ML. That keeps the services paused while I switch games. A stale pause flag is cleared whenever
 the guard is idle. I can simulate a game starting and stopping to test failover.
 
 ## The gate: fail fast with a 503
@@ -162,9 +159,9 @@ going straight to the PC's address. The gate:
 The 503 is the point. Both routers treat it as "host down" and move to the hub
 right away.
 
-There is a second reason the hub-local hop exists at all. n8n runs as a
-`launchd`-started Node process, and the host Local Network privacy blocked it from
-opening LAN connections. A forward that listens on localhost sidesteps that,
+The gate also solves a problem for n8n. On the hub, `launchd` starts n8n as a
+Node process, and the host’s local network privacy settings blocked that process
+from opening LAN connections. A forward that listens on localhost sidesteps that,
 and the gate took over that job.
 
 ### Home Assistant Assist gets its own failover proxy
@@ -200,8 +197,8 @@ From my notes, with a forced "fake game":
 - n8n `model: windows` answered through the hub fallback in about 10 seconds.
 - The Open WebUI Auto health check on the PC failed in about 2 seconds and
   moved on.
-- After forcing gaming off and the 45 second cooldown, Ollama and Immich ML
-  restarted and the PC was marked healthy again.
+- After I turned off forced gaming mode and the 45-second cooldown elapsed,
+  Ollama and Immich ML restarted. The PC passed its health check again.
 
 ## One bug worth knowing about
 
