@@ -1,0 +1,135 @@
+---
+title: "My Home Lab: One Always-On Hub and a GPU That Is Allowed to Sleep"
+description: >-
+  Series overview: how my home lab splits work between an always-on Mac mini,
+  a NAS, and a Windows GPU PC that is not on 24/7, plus the design rules that
+  keep it boring.
+date: 2026-11-29 08:00:00 -0600
+categories: [Homelab, Automation]
+tags: [homelab, automation, local-llm, home-assistant, observability]
+permalink: /posts/home-lab-overview/
+mermaid: true
+social_title: |-
+  My home lab,
+  one hub at a time
+social_label: Homelab
+social_subtitle: Always-on hub · GPU on demand · NAS for bulk
+---
+
+
+> Personal site note: views expressed here are my own and do not necessarily
+> represent Red Hat or any other organization. This is a personal home lab, not
+> a reference architecture. I have stripped hostnames, addresses, accounts, and
+> anything that maps my house.
+{: .prompt-info }
+
+I spend my workdays telling customers the same few things. Know which component
+has to be up and which ones are allowed to fail. Make failover automatic and
+boring. Alert on things a human can act on, and nothing else. Keep secrets out
+of Git.
+
+My home lab used to ignore all of that. It started as "run Home Assistant on the
+Mac mini" and grew into local LLMs, a photo library with AI search, a dashcam
+archive, nightly backups, and a metrics and logging stack. At some point I
+noticed I had a platform with no platform rules, so I wrote some down and
+rebuilt around them.
+
+This series is the result. It is practitioner notes, not a product review, and
+every number in it is from my own lab notes.
+
+## The roles
+
+There are four kinds of machine. Each one has a job, and only one of them is
+required to be up.
+
+| Role | Machine | Always on? | What it does |
+| ---- | ------- | ---------- | ------------ |
+| Hub | Mac mini | Yes | Runs the containers (Home Assistant, Open WebUI, Immich, monitoring), n8n, a fallback Ollama, every scheduled job, and the backups |
+| Bulk storage | NAS | Yes | Photo library, dashcam share, Time Machine, backup targets, log chunks, overflow for the Mini |
+| GPU accelerator | Windows desktop with an RTX 5070 Ti | No | Preferred host for local LLMs and Immich machine learning when it is on and not running a game |
+| Edge appliance | Raspberry Pi in the truck | No | Archives dashcam footage to the NAS when it is home |
+
+```mermaid
+flowchart LR
+  subgraph AlwaysOn[Always on]
+    MINI[Mac mini hub<br/>containers, jobs, fallback LLM]
+    NAS[(NAS<br/>bulk storage)]
+  end
+  subgraph Optional[Allowed to be off]
+    WIN[Windows GPU PC<br/>preferred LLM and ML]
+    PI[Dashcam Pi]
+  end
+  MINI -- SMB and SSH --> NAS
+  MINI -. prefer when up .-> WIN
+  WIN -. fail back .-> MINI
+  PI -. sync when home .-> NAS
+```
+
+Dashed lines are paths that are allowed to disappear. Nothing on the solid
+lines depends on them.
+
+## Design rules
+
+These are the rules the rest of the series keeps coming back to.
+
+1. **One machine has to be up. Everything else is optional.** Every GPU-backed
+   path has a fallback on the Mac mini. The GPU PC makes things faster. It never makes
+   them possible.
+2. **A machine that is allowed to be off does not page me.** The Windows PC has
+   no uptime monitor, no Home Assistant automation, and no Grafana alert. When
+   it is off, dashboards say OFFLINE and that is the whole story.
+3. **Games win.** When I start a game, the lab gets out of the way: models
+   unload, the GPU services stop, and callers fail over to the Mini without
+   waiting on timeouts.
+4. **Databases stay on local disk. Bulk data goes to the NAS.** Photo originals
+   and dashcam clips live on the NAS. Postgres, caches, and SQLite files do not.
+5. **Watchers read. Cleaners delete. They are different jobs.** The storage
+   monitor never deletes anything. Each cleanup job has an allowlist, a
+   dry-run mode, and a lock.
+6. **One alert path, and only for actionable things.** Everything that needs me
+   ends up as a Home Assistant push notification. Most jobs push only on
+   failure.
+7. **Secrets never land in the config repo.** The lab config lives in a private
+   repo. A sync script copies an allowlist of files, replaces secret values with
+   placeholders, and runs a secret scanner before it will commit.
+
+## The series
+
+1. [Always-On Mac mini, NAS, and a GPU PC That Is Allowed to Sleep](/posts/home-lab-always-on-gpu-on-demand/):
+   the hardware roles, and how a desktop joins a lab without becoming a server.
+2. [Local LLM Routing: Prefer the GPU, Fail Over to the Mini, Get Out of the Way for Games](/posts/local-llm-gpu-failover-gaming-guard/):
+   two routers, a gaming guard, and a gate that answers 503 on purpose.
+3. [Immich with GPU Machine Learning, Local Failover, and a Storage Watch](/posts/immich-gpu-ml-failover-storage-watch/):
+   photo AI on the GPU when it is free, the Mini when it is not, and a
+   days-to-full forecast.
+4. [Estimating Powershare Backup Hours in Home Assistant](/posts/home-assistant-powershare-backup-hours/):
+   the method, the published pack size, and a reserve floor.
+5. [Dashcam Archive Retention: 90-Day Rotation Plus a Quota Prune](/posts/dashcam-archive-retention-quota-prune/):
+   what happened when the share filled up, and the two jobs that keep it from
+   happening again.
+6. [Home Lab Backups, Disk Cleanup, and Observability Without Exposing Endpoints](/posts/home-lab-backups-cleanup-observability/):
+   three backup layers, a conservative cleaner, and a Grafana and Loki stack
+   that stays on the LAN.
+
+A later post might cover how the lab supports a small hosted app with health
+checks. I'll decide that one separately.
+
+## What this series leaves out on purpose
+
+Remote access, DNS, certificates, the cameras around the house, and anything
+that would let you map my network. Those are real parts of the lab. They are
+also exactly the parts that should not be on a public blog.
+
+## SA takeaway
+
+The lab got reliable when I stopped asking "which machine is most powerful?"
+and started asking "which machine has to be up?" That is the same question I
+ask on a customer cluster before we talk about node pools. Pick the one thing
+that must survive, make every fallback land there, and stop alerting on things
+that are allowed to be off.
+
+## Related posts
+
+- [One Bot per Domain: Running My Personal Life on Grok Bot](/posts/grok-bot-personal-life/)
+- [Tesla Sentry to Synology NAS with a Raspberry Pi](/posts/tesla-sentry-synology-archive/)
+- [Archiving Blink Camera Clips to a Synology NAS](/posts/blink-camera-synology-archive/)
