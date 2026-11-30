@@ -227,6 +227,7 @@ certification rows do; see
 
 ## Related posts
 
+- [What Day 0 NVIDIA Vera Rubin Support Means for OpenShift](/posts/openshift-nvidia-vera-rubin-day-0/)
 - [What's New in OpenShift Virtualization 4.22](/posts/openshift-virtualization-4-22-features/)
 - [What's New in Red Hat OpenShift AI 3.5](/posts/openshift-ai-3-5-features/)
 - [Confidential AI on OpenShift: TEEs, GPUs, and Trustee](/posts/confidential-ai-openshift-trustee-nras/)
