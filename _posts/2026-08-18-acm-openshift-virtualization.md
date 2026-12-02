@@ -212,6 +212,7 @@ and
 
 ## Related posts
 
+- [Cross-Cluster VM Live Migration with ACM 2.17](/posts/acm-217-cross-cluster-vm-live-migration/)
 - [GitOps Should Manage ACM, Not the Cluster](/posts/gitops-should-manage-acm/)
 - [What Replaces vRealize Operations for VMs](/posts/what-replaces-vrealize-operations/)
 - [OVE vs OpenShift Platform Plus: The SKU Choice](/posts/ove-vs-openshift-platform-plus/)

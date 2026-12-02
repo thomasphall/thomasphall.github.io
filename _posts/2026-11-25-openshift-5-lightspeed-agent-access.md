@@ -113,5 +113,6 @@ undo the change.
 
 ## Related posts
 
+- [OpenShift 5 AI with GPU Slices, Agent Sandbox and MCP](/posts/openshift-5-gpu-dra-mig-agent-sandbox-mcp-gateway/)
 - [OpenShift 5.0: The Platform Features That Matter](/posts/openshift-5-features-that-matter/)
 - [Security Tools Across the OpenShift Stack](/posts/openshift-security-tools-stack/)
