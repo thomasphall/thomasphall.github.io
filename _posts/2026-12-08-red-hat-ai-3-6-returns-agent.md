@@ -98,6 +98,7 @@ on the draft.
 
 - [What I'd Let an AI Agent Touch on OpenShift 5](/posts/openshift-5-lightspeed-agent-access/)
 - [What's New in Red Hat OpenShift AI 3.5](/posts/openshift-ai-3-5-features/)
+- [Cut Token Spend with a Governed Inference Gateway](/posts/enmaas-open-source-inference-gateway/)
 
 ## Further reading
 

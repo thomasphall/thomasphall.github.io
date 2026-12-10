@@ -140,7 +140,7 @@ just to preserve `/categories/<old>/` — redirect those archives instead.
 | ROSA / autoscaling | Karpenter vs machine pools, hosted vs VCP |
 | Storage / edge | OVE vSAN-like storage, storage performance (disks/IOPS), ONTAP NFS supplemental groups, Pure NVMe/TCP, Dell Unity iSCSI, edge architectures, hardware vendor RAs, PoC boot tip, server firmware from OpenShift, OADP backup is not DR, Changed Block Tracking |
 | PoC / on-prem install | Getting started with an OpenShift PoC, PoC boot tip, server firmware from OpenShift, upgrading while VMs stay running, edge architectures, hardware vendor RAs, hosted vs VCP, GitOps should manage ACM, virt-platform-autopilot vs GitOps, Network Observability, OVN-Kubernetes CNI, RHCOS 10 |
-| OpenShift AI | 3.5 features, Confidential AI / Trustee, NVIDIA HGX certification (GPU VM pool vs pod pool), External Secrets (workbench existing Secrets), hosted vs VCP (HCP on virt), hardware vendor RAs (AI factory BOMs) |
+| OpenShift AI | 3.5 features, Confidential AI / Trustee, NVIDIA HGX certification (GPU VM pool vs pod pool), External Secrets (workbench existing Secrets), hosted vs VCP (HCP on virt), hardware vendor RAs (AI factory BOMs), EnMaaS inference gateway, shared KV-cache benchmark, Red Hat AI 3.6 returns agent |
 | Homelab / automation | Blink Synology archive, Tesla Sentry Synology archive |
 
 ## Sharing a post on LinkedIn

@@ -88,6 +88,11 @@ authorization policy. Path-based routing remains for existing clients. Admins
 get a single **MaaS governance** page for subscriptions and authorization
 policies; users get a Subscriptions tab for what they can actually call.
 
+Red Hat later ran this pattern internally as Engineering Model-as-a-Service
+(EnMaaS), with Praxis in front of llm-d. I walked through how I'd measure
+that result in
+[Cut Token Spend with a Governed Inference Gateway](/posts/enmaas-open-source-inference-gateway/).
+
 ## Inference that survives day-2
 
 Distributed Inference with llm-d is the serving story to lead with when the
@@ -215,6 +220,7 @@ you re-validate the OpenShift and GPU Operator versions.
 
 ## Related posts
 
+- [Cut Token Spend with a Governed Inference Gateway](/posts/enmaas-open-source-inference-gateway/)
 - [Confidential AI on OpenShift: TEEs, GPUs, and Trustee](/posts/confidential-ai-openshift-trustee-nras/)
 - [OpenShift Virtualization 4.22 on NVIDIA HGX](/posts/openshift-virtualization-nvidia-hgx/)
 - [Hosted vs Virtualized Control Planes on OpenShift 4.22](/posts/hosted-vs-virtualized-control-planes/)
