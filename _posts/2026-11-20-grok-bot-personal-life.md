@@ -36,11 +36,9 @@ social_subtitle: Router · Routines · Approvals
 > **Update (December 2026):** Two weeks later the home lab grew a
 > self-check that fixes the boring failures and only pages me for the rest.
 > I wrote the lab up as a series (it starts at the
-> [home lab overview](/posts/home-lab-overview/)), and it now reaches into
-> the truck: a small computer in the Cybertruck that syncs dashcam clips
-> home kept rebooting, and I am still sorting out why. On the paperwork
-> side, the bots cancelled a subscription, paid the year's property tax
-> bills, and started watching a market signal for me. The same lesson ran
+> [home lab overview](/posts/home-lab-overview/)). On the paperwork
+> side, the bots cancelled a subscription and started watching a market
+> signal for me. The same lesson ran
 > through all of it: report what actually happened, not what I hoped
 > happened. Personal details are still stripped out.
 {: .prompt-info }
@@ -155,11 +153,7 @@ Two more money chores landed in this lane in December. I had a gaming
 subscription I no longer used. The bot cancelled it, then checked that the
 vendor itself showed recurring billing as off and access running to the end
 of the paid period. The cancel flow offered no refund, and the bot said so
-instead of implying one. Later it paid the year's property tax bills, one per
-tax account, through my brokerage's bill pay. Those go out as paper checks,
-so the confirmation only means a check was mailed, with an expected arrival
-date. The bot reported it as "sent, due to arrive," not "paid," and that is
-the wording I want from anything that moves money through the mail.
+instead of implying one.
 
 ### Finance: mostly read-only and skeptical
 
@@ -330,25 +324,6 @@ Three changes are worth carrying over here.
   is the same "judgment, not grunt work" split as before, now with a
   mechanism instead of a good intention.
 
-The truck is now part of the lab. A small computer in the Cybertruck runs
-SentryUSB and syncs dashcam clips over Wi-Fi to the home storage server.
-Early in December it restarted over and over with undervoltage warnings. The
-likely cause is the truck cutting USB power when it sleeps, though that is a
-working theory, not a proven one. As a stopgap I capped its CPU speed,
-agreed to keep the cap because the syncs are limited by Wi-Fi and the disk
-anyway, and made its logs survive reboots so the next failure leaves
-evidence. An install on it had also sat half finished for about two weeks
-until a script on the home server completed it overnight. I have a satellite
-link in the truck too, and I asked for only the clips I saved or that
-sentry mode flagged to upload while traveling, over a private tunnel home.
-I have not confirmed that is working, so treat it as a plan.
-
-I also asked SentryUSB to track Cybertruck charging. It was still not
-recording charges correctly when I last checked, and I asked that everything
-treat my overnight free charging window as free and bill the rest at my
-utility's rate. I will not claim that is fixed until the numbers match the
-bill.
-
 Separately, I run a second agent framework on the home server and wanted to
 reach it from my phone through a messaging bot. I tried the setup, asked
 whether it was working, and was still looking for ways to make it faster.
@@ -412,10 +387,7 @@ and a container that could only see its host all took the lab
 offline. The bots generally said what they couldn't reach instead of
 guessing, which is the behavior you want, but the fix was still on me:
 lock the screen instead of sleeping, give the box a stable name, and fix
-the network path. A computer powered from a truck's USB port adds a new one:
-when the truck sleeps the power goes away, and the computer restarts or
-browns out. I capped its CPU and kept its logs across reboots, but the root
-cause is still partly a guess.
+the network path.
 
 **A room of bots can cost more than any one bot.** I put several bots in
 one group chat so they could coordinate on a side project. Every message
