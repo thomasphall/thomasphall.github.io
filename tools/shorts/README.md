@@ -8,7 +8,7 @@ For an older article, a scheduled article whose date has passed, a previously un
 
 ## Editorial control
 
-The generator uses the social title or article title. It prefers three consecutive sentences from the introduction and otherwise selects excerpts in article order. Review the clips for context and technical pronunciation before sharing. No social accounts, paid services or API keys are required. There is no automatic social publishing.
+The generator uses the social title or article title. It prefers three consecutive sentences from the introduction and otherwise selects excerpts in article order. Review the clips for context and technical pronunciation before sharing. Rendering runs offline once dependencies are installed. YouTube publishing is optional and requires the channel connection below.
 
 For precise narration, add `tools/shorts/scripts/<slug>.json` before publishing. Each scene is an array of four strings containing a label, headline, narration and layout. Use `intro`, `quote` and `end` for general topics. The extra diagrams in the VMware example contain specific cutover numbers. Keep narration around 90 words. Rendering fails for insufficient prose, excessive length, text that cannot fit or invalid streams.
 
@@ -23,3 +23,18 @@ python tools/shorts/render.py openshift-vm-unresponsive-alert
 ```
 
 Files appear under `tools/shorts/out/<slug>/`. Piper runs locally using the [LJ Speech medium voice](https://huggingface.co/rhasspy/piper-voices/tree/main/en/en_US/ljspeech/medium). The renderer checks both model downloads against SHA-256 hashes. It reuses the site's Inter font.
+
+## YouTube connection
+
+Use a Google Cloud project with YouTube Data API v3 enabled. Configure Google Auth Platform for offline access with youtube.upload and youtube.readonly scopes. External apps in Testing require frequent reauthorization. Use a Desktop OAuth client, keep its JSON outside this repository, and sign in to GitHub CLI with access to manage this repository's Actions secrets.
+
+Running the following commands locally opens Google consent. Select @thomasphall. On success the helper stores three encrypted GitHub secrets, enables automatic public uploads by setting YT_CHANNEL_ID and immediately dispatches both the VMware cutover and OpenShift alert videos.
+
+```sh
+python -m pip install google-auth-oauthlib
+python tools/shorts/connect_youtube.py /path/to/desktop-client.json
+```
+
+New posts now request public visibility on YouTube automatically. These technical videos are classified as general audience. Manual renders only publish when the checkbox is selected. Keep the full article line in the YouTube description so retries can recognize existing uploads. If YouTube restricts visibility or an upload fails, check Studio and the workflow run. A failed render in a batch prevents the publishing job for that batch. Run individual slugs manually to recover.
+
+Remove the repository variable YT_CHANNEL_ID to pause publishing. To disconnect, also remove the three YT_ secrets and revoke the app in Google Account permissions.

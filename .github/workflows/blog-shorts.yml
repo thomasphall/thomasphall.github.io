@@ -10,6 +10,10 @@ on:
         description: Post slug (e.g. vmware-precopy-rosa-cutover)
         required: true
         type: string
+      publish:
+        description: Publish publicly to @thomasphall after rendering
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -76,3 +80,34 @@ jobs:
           retention-days: 30
           if-no-files-found: error
           compression-level: 0
+
+  youtube:
+    needs: [select, render]
+    if: >-
+      success() && vars.YT_CHANNEL_ID != '' &&
+      github.repository == 'thomasphall/thomasphall.github.io' &&
+      github.ref == 'refs/heads/main' &&
+      (github.event_name == 'workflow_run' || inputs.publish)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        slug: ${{ fromJSON(needs.select.outputs.slugs) }}
+    concurrency: youtube-${{ matrix.slug }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: tools/shorts
+      - uses: actions/download-artifact@v5
+        with:
+          name: short-${{ matrix.slug }}
+          path: video
+      - name: Publish public Short
+        env:
+          YT_CHANNEL_ID: ${{ vars.YT_CHANNEL_ID }}
+          YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
+          YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
+          YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
+        run: python3 -I tools/shorts/youtube_publish.py video
