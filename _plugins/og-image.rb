@@ -52,6 +52,23 @@ module OgImage
       head = head.gsub(/(<script\b[^>]*type=["']application\/ld\+json["'][^>]*>)(.*?)(<\/script>)/m) do
         opening, body, closing = Regexp.last_match.captures
         schema = JSON.parse(body)
+        if schema.is_a?(Hash) && (schema['author'] || doc.url == '/about/')
+          config = doc.site.config
+          person = {
+            '@type' => 'Person', '@id' => config.dig('author', 'url') + '#person',
+            'name' => config.dig('author', 'name'), 'url' => config.dig('author', 'url'),
+            'jobTitle' => 'Staff OpenShift Solutions Architect',
+            'worksFor' => { '@type' => 'Organization', 'name' => 'Red Hat' },
+            'image' => config['url'] + '/assets/author/headshot.jpg',
+            'sameAs' => config.dig('social', 'links').select { |url| url.match?(%r{^https://(www\.)?(github|linkedin)\.com/}) }
+          }
+          if doc.url == '/about/'
+            schema = { '@context' => 'https://schema.org', '@type' => 'ProfilePage',
+                       'url' => person['url'], 'name' => 'About Thomas Hall', 'mainEntity' => person }
+          elsif schema.dig('author', 'name') == person['name']
+            schema['author'] = person
+          end
+        end
         if schema.is_a?(Hash) && %w[BlogPosting Article WebPage].include?(schema['@type'])
           schema['image'] = abs
         end

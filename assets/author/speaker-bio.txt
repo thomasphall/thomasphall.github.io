@@ -1,0 +1,13 @@
+Thomas Hall
+Staff OpenShift Solutions Architect at Red Hat
+Houston, Texas
+
+Thomas Hall helps infrastructure teams plan VMware migrations and run virtual machines, containers and AI workloads on Red Hat OpenShift. His field guides walk through the decisions that come up before a change window, from sizing spare capacity to proving that a guest stayed online. He shares lab evidence, repeatable examples and planning tools at blog.thall.site.
+
+Topics
+• Planning a VMware migration wave around an outage budget
+• Measuring guest availability during OpenShift maintenance
+• Comparing inference latency and cost across model deployments
+
+https://www.linkedin.com/in/thomasphall
+https://github.com/thomasphall

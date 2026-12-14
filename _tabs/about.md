@@ -21,6 +21,10 @@ I write down the assumptions, commands and measurements behind those decisions s
 - **Trying something at home?** Follow a [hands-on lab](/labs/) and compare your results with mine.
 - **Running AI workloads?** Explore [inference, GPU sharing and agent permissions](/enterprise-ai/).
 
+## Speaker resources
+
+My topics include VM migration planning, guest availability and the cost of running AI workloads. [Download my speaker bio](/assets/author/speaker-bio.txt) or [open my headshot](/assets/author/headshot.jpg). For speaking inquiries, [contact me on LinkedIn](https://www.linkedin.com/in/thomasphall).
+
 ## Links
 
 - [GitHub](https://github.com/thomasphall)

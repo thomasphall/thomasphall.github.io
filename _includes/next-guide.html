@@ -7,3 +7,10 @@
   <a href="{{ '/guides/' | relative_url }}">Browse field guides by topic →</a>
 {% endif %}
 </div>
+
+{% unless page.author or page.authors %}
+<aside class="th-summary" aria-label="About the author">
+  <strong><a rel="author" href="{{ '/about/' | relative_url }}">Thomas Hall</a></strong> · Staff OpenShift Solutions Architect at Red Hat<br>
+  Personal field notes from Houston, Texas · <a href="https://www.linkedin.com/in/thomasphall">LinkedIn</a> · <a href="https://github.com/thomasphall">GitHub</a>
+</aside>
+{% endunless %}
