@@ -39,29 +39,32 @@ every number in it is from my own lab notes.
 
 ## The roles
 
-There are four kinds of machine. Each one has a job, and only one of them is
+There are five kinds of machine. Each one has a job, and only one of them is
 required to be up.
 
 | Role | Machine | Always on? | What it does |
 | ---- | ------- | ---------- | ------------ |
-| Hub | 10 cores, 16 GB RAM | Yes | Runs the containers (Home Assistant, Open WebUI, Immich, monitoring), n8n, a fallback Ollama, every scheduled job, and the backups |
+| Hub | 10 cores, 16 GB RAM | Yes | Runs the containers (Home Assistant, Open WebUI, Immich, monitoring), n8n, a last-resort Ollama with a small model, every scheduled job, and the backups |
 | Bulk storage | 4 cores, 4 GB RAM, 4 x 16 TB in RAID 5 | Yes | Photo library, dashcam share, log chunks, overflow for the hub |
 | GPU accelerator | 6 cores / 12 threads, 32 GB RAM, 16 GB GPU memory | No | Preferred host for local LLMs and Immich machine learning when it is on and not running a game |
+| Overflow laptop | 128 GB unified memory | No | Second host for local LLMs: takes overflow when the GPU PC is busy, and its place when the PC is gaming or off |
 | Edge appliance | Small computer in the truck | No | Archives dashcam footage to the NAS when it is home |
 
 ```mermaid
 flowchart LR
   subgraph AlwaysOn[Always on]
-    HUB[Always-on hub<br/>containers, jobs, fallback LLM]
+    HUB[Always-on hub<br/>containers, jobs, last-resort LLM]
     NAS[(NAS<br/>bulk storage)]
   end
   subgraph Optional[Allowed to be off]
     GPU[GPU PC<br/>preferred LLM and ML]
+    LAP[Overflow laptop<br/>second LLM host]
     EDGE[Dashcam computer]
   end
   HUB -- SMB and SSH --> NAS
   HUB -. prefer when up .-> GPU
-  GPU -. fail back .-> HUB
+  GPU -. busy, gaming, or off .-> LAP
+  LAP -. only if both are out .-> HUB
   EDGE -. sync when home .-> NAS
 ```
 
@@ -73,14 +76,14 @@ lines depends on them.
 These are the rules the rest of the series keeps coming back to.
 
 1. **One machine has to be up. Everything else is optional.** Every GPU-backed
-   path has a fallback on the always-on hub. The GPU PC makes things faster. It never makes
+   path ends on the always-on hub, after the overflow laptop. The GPU PC makes things faster. It never makes
    them possible.
 2. **A machine that is allowed to be off does not page me.** The GPU PC has
    no uptime monitor, no Home Assistant automation, and no Grafana alert. When
    it is off, dashboards say OFFLINE and that is the whole story.
 3. **Games win.** When I start a game, the lab gets out of the way: models
-   unload, the GPU services stop, and callers fail over to the hub without
-   waiting on timeouts.
+   unload, the GPU services stop, and callers fail over to the next host in the
+   chain without waiting on timeouts.
 4. **Databases stay on local disk. Bulk data goes to the NAS.** Photo originals
    and dashcam clips live on the NAS. Postgres, caches, and SQLite files do not.
 5. **Watchers read. Cleaners delete. They are different jobs.** The storage
@@ -98,7 +101,7 @@ These are the rules the rest of the series keeps coming back to.
 1. [Always-On Hub, NAS, and a GPU PC That Is Allowed to Sleep](/posts/home-lab-always-on-gpu-on-demand/):
    the hardware roles, and how a desktop joins a lab without becoming a server.
 2. [Local LLM Routing: Prefer the GPU, Fail Over to the Hub, Get Out of the Way for Games](/posts/local-llm-gpu-failover-gaming-guard/):
-   two routers, a gaming guard, and a gate that answers 503 on purpose.
+   two routers, an overflow laptop, a gaming guard, and a gate that answers 503 on purpose.
 3. [Immich with GPU Machine Learning, Local Failover, and a Storage Watch](/posts/immich-gpu-ml-failover-storage-watch/):
    photo AI on the GPU when it is free, the hub when it is not, and a
    days-to-full forecast.
@@ -108,8 +111,15 @@ These are the rules the rest of the series keeps coming back to.
    what happened when the share filled up, and the two jobs that keep it from
    happening again.
 6. [Home Lab Backups, Disk Cleanup, and Observability Without Exposing Endpoints](/posts/home-lab-backups-cleanup-observability/):
-   three backup layers, a conservative cleaner, and a Grafana and Loki stack
-   that stays on the LAN.
+   three backup layers, a monthly restore test, a conservative cleaner, and a
+   Grafana and Loki stack that stays on the LAN.
+
+<!-- PART 7 PENDING: keep this item commented out until Part 7 is published.
+     The link would 404 before then. Title is TBD; the slug is the draft's permalink.
+7. [Part 7 title TBD: truck computer brownouts, a CPU cap, and syncing over Starlink](/posts/truck-computer-brownouts-cpu-cap-starlink-sync/):
+   keeping the dashcam computer alive on car power, and getting Saved and Sentry
+   clips to the NAS when the truck is away from home.
+-->
 
 A later post might cover how the lab supports a small hosted app with health
 checks. I'll decide that one separately.
@@ -119,6 +129,14 @@ checks. I'll decide that one separately.
 Remote access, DNS, certificates, the cameras around the house, and anything
 that would let you map my network. Those are real parts of the lab. They are
 also exactly the parts that should not be on a public blog.
+
+<!-- PART 7 PENDING: uncomment this paragraph when Part 7 publishes. It softens
+     the sentence above, because Part 7 does describe how the truck computer
+     reaches the NAS from away from home, at a conceptual level only.
+The one exception is part 7, which describes at a high level how the truck
+computer reaches the NAS when it is away from home. It has no addresses, no
+endpoints, and no configuration, for the same reason as everything above.
+-->
 
 ## SA takeaway
 
@@ -131,5 +149,5 @@ that are allowed to be off.
 ## Related posts
 
 - [One Bot per Domain: Running My Personal Life on Grok Bot](/posts/grok-bot-personal-life/)
-- [Tesla Sentry to Synology NAS with a Raspberry Pi](/posts/tesla-sentry-synology-archive/)
-- [Archiving Blink Camera Clips to a Synology NAS](/posts/blink-camera-synology-archive/)
+- [Tesla Sentry clips to the NAS with a small truck computer](/posts/tesla-sentry-synology-archive/)
+- [Archiving Blink Camera Clips to a NAS](/posts/blink-camera-synology-archive/)

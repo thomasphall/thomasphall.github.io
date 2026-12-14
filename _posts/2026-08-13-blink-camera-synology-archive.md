@@ -20,11 +20,11 @@ I run a handful of older Blink cameras on a grandfathered free cloud plan. The
 app is fine for glancing at events. It is a terrible long-term archive.
 
 What I wanted was boring and reliable: pull motion clips on a schedule, drop
-them on the Synology with a predictable folder layout, skip duplicates, and
-re-authenticate only when Blink’s tokens actually die—not every hour. (Same
+them on the NAS with a predictable folder layout, skip duplicates, and
+re-authenticate only when Blink’s tokens actually die, not every hour. (Same
 “capture elsewhere, archive on the NAS” idea as my
-[Tesla Sentry → Synology](/posts/tesla-sentry-synology-archive/)
-setup—different source, same destination discipline.)
+[Tesla Sentry → NAS](/posts/tesla-sentry-synology-archive/)
+setup, different source, same destination discipline.)
 
 I keep the implementation in a **private** GitHub repo. This post covers the
 architecture and ops notes, not a public install guide for that code.
@@ -39,8 +39,8 @@ architecture and ops notes, not a public install guide for that code.
 - **No Blink subscription purchased “for API access.”** A subscription does not
   give you an official developer API. It changes cloud retention and some local
   USB behaviors; it is not a stable integration contract.
-- **Synology-first.** Container Manager / Docker Compose, DSM Task Scheduler,
-  clips on a dedicated share.
+- **NAS-first.** Docker Compose, the NAS task scheduler, and clips on a
+  dedicated share.
 
 ## What exists in the ecosystem
 
@@ -52,7 +52,7 @@ architecture and ops notes, not a public install guide for that code.
 | Stale Docker images / old PowerShell downloaders | Easy to find; often broken after 2025 OAuth changes |
 
 So the shape of the solution is small: a Python job on top of current
-`blinkpy`, packaged as a one-shot container, scheduled by DSM Task Scheduler.
+`blinkpy`, packaged as a one-shot container, scheduled by the NAS task scheduler.
 
 ## Architecture
 
@@ -64,8 +64,8 @@ Blink cloud (clips + OAuth)
   (list metadata → download new IDs)
         │
         ▼
-  /volume1/blink/archive/<Camera>/YYYY/MM/DD/*.mp4
-  /volume1/blink/.state/   (credentials, seen IDs, watermark, logs)
+  /data/blink/archive/<Camera>/YYYY/MM/DD/*.mp4
+  /data/blink/.state/   (credentials, seen IDs, watermark, logs)
 ```
 
 Important separation on the NAS: **project files**, **clip archive**, and
@@ -82,7 +82,7 @@ filters still uses whatever Blink returns; default is “all cameras.”
 Example object path:
 
 ```text
-/volume1/blink/archive/EastBackyard/2026/08/13/20260813T143022Z_eastbackyard_<id>.mp4
+/data/blink/archive/EastBackyard/2026/08/13/20260813T143022Z_eastbackyard_<id>.mp4
 ```
 
 ### Idempotency
@@ -108,7 +108,7 @@ works if you:
 2. Persist the full credential JSON (access + refresh material + device IDs)
 3. Save credentials again after every successful run so rotated refresh tokens
    are not lost
-4. Fail loudly when MFA is required again—do not spin on bad logins
+4. Fail loudly when MFA is required again. Do not spin on bad logins
 
 In practice I re-auth when a scheduled run exits with an auth failure, after a
 password change, or after another Blink OAuth change breaks login. Hourly jobs
@@ -118,15 +118,15 @@ One subtlety: share a single `aiohttp` `ClientSession` between `Blink` and
 `Auth`. If `Auth` opens its own session and you only close yours, you get
 noisy “Unclosed client session” errors even when login succeeded.
 
-## Synology ops
+## NAS ops
 
 ### Permissions
 
-DSM often denies non-admin access to `/var/run/docker.sock`. If `docker compose
+The NAS often denies non-admin access to `/var/run/docker.sock`. If `docker compose
 build` returns permission denied, use an administrator account or `sudo`, and
-run Task Scheduler as a user that can talk to Docker.
+run the scheduled task as a user that can talk to Docker.
 
-### Env files and File Station
+### Env files and the web file manager
 
 Copies to the NAS frequently **drop dotfiles**. If `.env.example` never
 arrived, ship a non-hidden `env.example` too, then run `cp env.example .env`
@@ -134,22 +134,22 @@ on the box.
 
 ### Schedule
 
-Prefer DSM Task Scheduler over a forever-running sidecar:
+Prefer the NAS task scheduler over a forever-running sidecar:
 
 ```bash
 #!/bin/sh
-cd /volume1/blink || exit 1
-/usr/local/bin/docker compose run --rm archiver >> /volume1/blink/.state/cron.log 2>&1
+cd /data/blink || exit 1
+/usr/local/bin/docker compose run --rm archiver >> /data/blink/.state/cron.log 2>&1
 ```
 
-Every **30–60 minutes** is enough for free-plan retention without hammering
+Every **30 to 60 minutes** is enough for free-plan retention without hammering
 Blink. Do not poll every minute.
 
 ### Observability when containers are `--rm`
 
 `docker compose logs` will not help after the task finishes. Use:
 
-- Task Scheduler’s result / history UI
+- The task scheduler’s result / history UI
 - `.state/cron.log` (stdout/stderr redirect)
 - `.state/last_success.txt` as a freshness signal
 - A tiny health command that fails if last success is too old
@@ -162,13 +162,13 @@ Optional: webhook on non-zero exit (ntfy, Slack incoming webhook, etc.).
 2. `DRY_RUN=true` → clips listed, zero files written
 3. One real run → files appear under `archive/<Camera>/…`
 4. Immediate second run → downloads stay at zero (dedupe works)
-5. Task Scheduler “Run” once → `cron.log` and `last_success.txt` update
+5. The NAS task scheduler “Run” once → `cron.log` and `last_success.txt` update
 6. Compare one clip timestamp in the Blink app to the NAS path
 
 ## Risks I am accepting
 
 - **Unofficial API / ToS gray area**, even for personal footage I own
-- **Auth breakage** whenever Blink changes OAuth again—mitigate by pinning
+- **Auth breakage** whenever Blink changes OAuth again. Mitigate by pinning
   `blinkpy`, watching HA/blinkpy releases, and keeping a one-shot re-bootstrap
   path ready
 - **Rate limits / lockouts** if you schedule too aggressively
@@ -178,7 +178,7 @@ Optional: webhook on non-zero exit (ntfy, Slack incoming webhook, etc.).
 ## Takeaways
 
 If you have Sync Module 2, USB-local archival is often cleaner than fighting
-cloud OAuth. If you do not—as I do not—the maintainable path today is still
+cloud OAuth. If you do not, as I do not, the maintainable path today is still
 `blinkpy` plus a thin, idempotent downloader on the NAS.
 
 Keep the scheduler dumb, the state directory sacred, and the archive tree
@@ -187,4 +187,4 @@ boring. Most of the failure modes are auth and permissions, not video codecs.
 
 ## Related posts
 
-- [Tesla Sentry to Synology NAS with a Raspberry Pi](/posts/tesla-sentry-synology-archive/)
+- [Tesla Sentry clips to the NAS with a small truck computer](/posts/tesla-sentry-synology-archive/)

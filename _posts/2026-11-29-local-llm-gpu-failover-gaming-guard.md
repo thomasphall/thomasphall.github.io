@@ -25,23 +25,38 @@ social_subtitle: Ollama · Open WebUI · n8n · Gaming guard
 
 The lab has one GPU worth using for local models: a 16 GB GPU in
 my desktop (6 cores / 12 threads, 32 GB RAM). It is also the card I game on, and the PC is not on all the
-time. The always-on hub (10 cores, 16 GB RAM) is always on, but it is much slower on anything bigger than a
-small model.
+time. Behind it sit two slower machines. A laptop with 128 GB of unified memory is the second choice. The
+always-on hub (10 cores, 16 GB RAM) is the last resort: it is always on, but it is much slower on anything
+bigger than a small model, and it already runs most of the lab.
 
 So the routing rule is simple to say and took a few tries to get right:
 
-1. Prefer the GPU PC when it is on and not gaming.
-2. Otherwise use the always-on hub.
-3. When a game starts, get off the GPU immediately, and make every caller fail
+1. Prefer the GPU PC when it is on, not gaming, and not already busy with a request.
+2. Use the laptop as overflow when the PC is busy, and as the fallback when the PC is gaming or off.
+3. If both are busy, queue the request for whichever machine frees up first.
+4. Use the always-on hub only when neither the PC nor the laptop can be reached, and only with a small model.
+5. When a game starts, get off the GPU immediately, and make every caller fail
    over without waiting on a timeout.
-4. When the game ends, come back on your own.
+6. When the game ends, come back on your own.
 
 ## The models
 
-| Host | Small and image prompts | Big or reasoning prompts |
-| ---- | ----------------------- | ------------------------ |
-| GPU PC (6 cores / 12 threads, 32 GB RAM, 16 GB GPU memory) | `qwen3.5:9b` | `gpt-oss:20b` |
-| Always-on hub (10 cores, 16 GB RAM, fallback) | `qwen3.5:9b` | `qwen3.5:9b` |
+Since December 1 the routers pick a model by task type: quick questions, code,
+hard reasoning (proofs, math, logic, trade-offs, planning, and long input), and
+prompts with an image attached. Each host maps a task type to its own model.
+
+| Task type | GPU PC (6 cores / 12 threads, 32 GB RAM, 16 GB GPU memory) | Overflow laptop (128 GB unified memory) | Always-on hub (10 cores, 16 GB RAM, last resort) |
+| --------- | ------------------------------------------- | ---------------------------------------- | ------------------------------------------------ |
+| Quick | `qwen3.5:9b` | `qwen4:35b-a3b` | `qwen3.5:4b` |
+| Code | `qwen2.5-coder:14b` | `qwen4:35b-a3b` | `qwen3.5:4b` |
+| Hard reasoning | `gpt-oss:20b` | `qwen4:35b-a3b` | `qwen3.5:4b` |
+
+Prompts with an image attached go to the GPU PC first.
+
+The hub only ever runs the 4B model. On December 1, 9B loads pushed the 16 GB hub
+into about 10 GB of swap and stalled the container VM and Home Assistant, so the
+big hub fallback is gone. A slow, small answer is fine as a last resort. A stalled
+house is not.
 
 Measured on the PC at 8k context, both models fully on the GPU:
 
@@ -79,41 +94,41 @@ and why, and the elapsed seconds.
 
 ```mermaid
 flowchart TD
-  REQ[Request] --> CLS{Small, big,<br/>or image?}
-  CLS -- small --> W1[GPU PC qwen3.5:9b]
-  CLS -- big --> W2[GPU PC gpt-oss:20b]
-  CLS -- image --> M3[Hub qwen3.5:9b]
-  W1 -- down or gaming --> M1[Hub qwen3.5:9b]
-  W2 -- down or gaming --> M2[Hub qwen3.5:9b]
-  M3 -- down --> W3[GPU PC qwen3.5:9b]
+  REQ[Request] --> CLS{Task type:<br/>quick, code,<br/>reasoning, image}
+  CLS --> PC[GPU PC<br/>model by task type]
+  PC -- busy --> LAP[Overflow laptop<br/>qwen4:35b-a3b]
+  PC -- gaming or off --> LAP
+  LAP -- unreachable too --> HUB[Hub<br/>qwen3.5:4b]
 ```
 
-Images go to the hub first because `gpt-oss` is not used for images and both
-`qwen` hosts handle vision.
+If the PC and the laptop are both busy, the request does not spill to the hub.
+It waits and goes to whichever one frees up first.
 
 ### Classifying without burning a model call
 
-In Open WebUI, classification is heuristics by default. A prompt is "big" if it
-has a code fence or indented code, looks like source code, is long (2,500
-characters, 400 words, or 4,000 characters of total context), or contains
-phrases like "step by step," "stack trace," "refactor," or "design a system."
-Everything else is "small." An optional LLM classifier on the hub exists, but
-its timeout defaults to zero, which turns it off.
+In Open WebUI, classification is heuristics. A prompt is code if it has a code
+fence, looks like source code, pairs a language name with a coding verb, or
+contains a traceback. It is hard reasoning if it asks for proofs, math, logic,
+trade-offs, or planning, or if the input is long. An attached image gets its own
+route. Everything else is a quick question. Code prompts are sent without the
+web search tool.
 
-The n8n router does call a classifier model on the hub, but only when the
-caller did not name a route. Scripts that already know what they want pass
-`model: small`, `model: big`, or a specific host, and skip it.
+The n8n router does call a classifier model, but only when the caller did not
+name a route. Scripts that already know what they want pass an explicit route
+or host name and skip it.
 
 ### Health checks that cost almost nothing
 
 Each candidate gets a short check against `/api/version`, then `/api/tags`.
-The PC gets a 1 second budget in Open WebUI and 2 seconds in n8n. Other hosts
-get 3 seconds. An off or gaming PC costs about 1 to 2 seconds before the
-request moves on.
+The PC gets a 1 second budget in Open WebUI and 3.5 seconds in n8n. The laptop
+gets 1.5 seconds and the hub 6 seconds. Results are cached for 10 seconds when a
+host is up and 20 seconds when it is down, so a dead host costs one short check.
+An off or gaming PC costs about 1 to 2 seconds before the request moves on.
 
-A host that passes the health check can still fail mid-request. The Auto pipe
-waits up to 45 seconds for the first token, then retries the same request on
-the next healthy host in the chain.
+A host that passes the health check can still fail mid-request. The first-token
+wait is 90 seconds for the PC, 150 seconds for the laptop, and 45 seconds for
+everything else. A stream that goes silent for 90 seconds fails over to the
+next healthy host in the chain, and there is one 4 second retry on "server busy."
 
 ## The gaming guard
 
@@ -157,21 +172,40 @@ going straight to the PC's address. The gate:
 - Returns **HTTP 503 immediately** while a game is running, during the
   cooldown after a game, or when a Home Assistant override switch is on.
 - Serves its own status JSON for Home Assistant, which is how the gaming state
-  shows up on the lab dashboard.
+  shows up on the lab dashboard. The same status reports how many generations
+  are in flight, which the overflow router below uses.
 
-The 503 is the point. Both routers treat it as "host down" and move to the hub
-right away.
+The 503 is the point. Both routers treat it as "host down" and move to the next
+host in the chain right away.
 
 There is a second reason the hub-local hop exists at all. n8n runs as a
 `launchd`-started Node process, and the host Local Network privacy blocked it from
 opening LAN connections. A forward that listens on localhost sidesteps that,
 and the gate took over that job.
 
+### The overflow router
+
+Since December 8 a second small service on the hub sits in front of the gate. It
+reads the in-flight count from the gate's status. The PC's Ollama runs one
+request at a time, so the threshold is 1: a second request goes to the laptop,
+which also takes one at a time. When both are busy the request waits, up to 15
+minutes, and goes to whichever frees up first. The hub is only used when neither the PC
+nor the laptop is available, and then only with the 4B model.
+
+The hub comes last because it is the slowest machine I have and it is also doing
+everything else. On December 8, a 9B model left loaded in the hub's Ollama held
+about 8.5 GB of wired memory and pushed swap to 7.4 of 8 GB. Spending a second
+machine's idle time is cheaper than that.
+
+Open WebUI, the n8n router, and Home Assistant Assist all call the overflow
+router first.
+
 ### Home Assistant Assist gets its own failover proxy
 
 Home Assistant's local Assist talks to one Ollama URL. For that, a small proxy
-on the hub forwards each HTTP request to the PC through the gate, and if no
-valid HTTP response comes back, retries the same request on the hub's Ollama.
+on the hub forwards each HTTP request to the overflow router, and only if the
+router itself fails does it retry the same request on the hub's Ollama. On that
+last-resort path it swaps the 9B model for the 4B one.
 
 The detail that matters: the proxy waits up to 120 seconds for response
 headers before failing over. A PC that is up but loading a model can take a
@@ -197,11 +231,19 @@ GPU and you also play games on it, you want Path B.
 From my notes, with a forced "fake game":
 
 - Ollama stopped within one guard check.
-- n8n `model: windows` answered through the hub fallback in about 10 seconds.
+- An n8n request that named the GPU PC explicitly answered through the hub
+  fallback in about 10 seconds. That test ran before the laptop joined the chain.
 - The Open WebUI Auto health check on the PC failed in about 2 seconds and
   moved on.
 - After forcing gaming off and the 45 second cooldown, Ollama and Immich ML
   restarted and the PC was marked healthy again.
+
+From the overflow router tests:
+
+- A lone request ran on the PC.
+- Four and five concurrent requests put one on the laptop and queued the rest on
+  the PC, with the hub untouched.
+- A simulated game, and a PC that was off, both sent requests to the laptop.
 
 ## One bug worth knowing about
 
@@ -218,7 +260,9 @@ A failover design is only as good as its slowest failure. "Off" is easy: the
 health check fails fast. "Busy with something more important" is the hard case,
 because the node still looks alive. Give that state an explicit signal and make
 the router honor it. On a cluster that is a readiness gate or a taint. At home
-it is a 503 from a small gate whenever a game is running.
+it is a 503 from a small gate whenever a game is running. The second lesson
+is about the order of the chain: put the slow box you also depend on last, and
+let an idle faster machine absorb the overflow before it.
 
 Next: [part 3, Immich with GPU machine learning and a storage watch](/posts/immich-gpu-ml-failover-storage-watch/).
 
