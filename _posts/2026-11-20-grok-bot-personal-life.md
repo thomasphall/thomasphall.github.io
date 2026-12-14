@@ -5,7 +5,7 @@ description: >-
   life domain, with a router in front—and what worked, where it broke,
   and which guardrails I'd keep if I started over.
 date: 2026-11-20 09:00:00 -0600
-last_modified_at: 2026-11-29
+last_modified_at: 2026-12-14 15:00:00 -0600
 categories: [AI, Productivity]
 tags: [grok-bot, ai-agents, automation, personal-productivity]
 permalink: /posts/grok-bot-personal-life/
@@ -31,6 +31,18 @@ social_subtitle: Router · Routines · Approvals
 > bots. I also took product and brand names out of the post. The sections
 > below are the original post with those changes folded in. Personal
 > details are still stripped out.
+{: .prompt-info }
+
+> **Update (December 2026):** Two weeks later the home lab grew a
+> self-check that fixes the boring failures and only pages me for the rest.
+> I wrote the lab up as a series (it starts at the
+> [home lab overview](/posts/home-lab-overview/)), and it now reaches into
+> the truck: a small computer in the Cybertruck that syncs dashcam clips
+> home kept rebooting, and I am still sorting out why. On the paperwork
+> side, the bots cancelled a subscription, paid the year's property tax
+> bills, and started watching a market signal for me. The same lesson ran
+> through all of it: report what actually happened, not what I hoped
+> happened. Personal details are still stripped out.
 {: .prompt-info }
 
 I spend my workdays telling customers to stop running everything on one big
@@ -139,6 +151,16 @@ made the comparison with cheaper carriers honest. The carrier said no to a
 match and offered a plan review instead. More on what happened next in the
 failure section.
 
+Two more money chores landed in this lane in December. I had a gaming
+subscription I no longer used. The bot cancelled it, then checked that the
+vendor itself showed recurring billing as off and access running to the end
+of the paid period. The cancel flow offered no refund, and the bot said so
+instead of implying one. Later it paid the year's property tax bills, one per
+tax account, through my brokerage's bill pay. Those go out as paper checks,
+so the confirmation only means a check was mailed, with an expected arrival
+date. The bot reported it as "sent, due to arrive," not "paid," and that is
+the wording I want from anything that moves money through the mail.
+
 ### Finance: mostly read-only and skeptical
 
 The Finance bot links accounts through a read-only bank-link, and it
@@ -160,6 +182,16 @@ net-worth dashboard. It wrote up the mismatches—stale balances, a missing
 account, a figure that was a payment behind—and built a retirement plan at
 a few target ages. Same habit as before: distrust the dashboards, and put
 the working copy where I can find it.
+
+Two newer jobs. First, a standing morning routine: I asked it to watch a
+prediction market's probability of a recession next year, track big moves
+and related signals, and tell me whether, and at what point that morning, it
+would sell index funds. It only covers my taxable accounts, retirement
+accounts are out of scope, and the rule is that it stays silent when there
+is nothing to do. It advises; I still make the call. Second, a deadline check
+on a card spending bonus. The bot summed the actual card transactions and
+told me how far short I was, because the issuer's progress bar can lag the
+real spend. Check the primary data, not the progress bar.
 
 ### Home: a binder that keeps itself up to date
 
@@ -209,7 +241,9 @@ to fill in and sign myself.
 - **Travel** booked a flight on my airline account. It covered the whole
   fare with an existing flight credit, got the exit-row window seat I asked
   for, and showed me the $0 total before booking. It also pulled hotel
-  options near a festival and noted the free cancellation deadline.
+  options near a festival and noted the free cancellation deadline. Around
+  year end it also flagged hotel upgrade awards that expire on December 31,
+  the kind of deadline that sits in a loyalty account until it is gone.
 
 ### Buy/Sell: pause what isn't moving
 
@@ -224,6 +258,13 @@ and build bots for it, it pushed back on adding specialists. Most of that
 work belonged as a routine on a bot I already had. The two watches I
 turned on pause themselves when the matter closes or a date passes, so
 they never become another tracker restating old news.
+
+I applied the same idea to timing. The ticket conflict check on the router
+used to run on weekday mornings. It now wakes on calendar changes that
+involve tickets or travel, which is when a conflict can actually appear.
+A tracker for a household order checks twice a day and deletes itself once
+the item is delivered. Run checks on the event that matters, and give them
+an exit.
 
 ### Home Lab: an always-on box, and the bill for building it
 
@@ -266,6 +307,52 @@ and switched dependents to a name. A containerized smart-home hub could
 only see the host, not the rest of the house, until its networking was
 fixed. Auto-login after a power loss trades off against full-disk
 encryption; for a box that has to come back without me, I had to pick one.
+
+Since then the lab got more of its own care and feeding. I wrote the build
+up as a series, starting at the [home lab overview](/posts/home-lab-overview/).
+Three changes are worth carrying over here.
+
+- **The router is a three step chain.** Requests go to the GPU machine
+  first. If it does not produce a first token in 90 seconds, the request
+  falls to a second host, and the small model on the hub is the last
+  resort. Routing also depends on the type of task, and image prompts try
+  the GPU machine first.
+- **A health checker that fixes boring things and asks about the rest.** It
+  runs every 15 minutes with dozens of checks and zero Grok Bot usage. It is
+  allowed to apply only a short allowlist of fixes, retries each three times
+  at most, asks a local model for a one line triage, and sends a push to my
+  phone with buttons. A reboot happens only when I tap the button. I also
+  asked for the daily security scan to apply updates that do not need a
+  reboot and to ask me, again by push, when one does.
+- **Bots hand bulk text work to the lab.** Summaries, rewrites,
+  classification, and digesting long logs go to the local models through a
+  small command. The paid bot keeps the actions and the final checks. That
+  is the same "judgment, not grunt work" split as before, now with a
+  mechanism instead of a good intention.
+
+The truck is now part of the lab. A small computer in the Cybertruck runs
+SentryUSB and syncs dashcam clips over Wi-Fi to the home storage server.
+Early in December it restarted over and over with undervoltage warnings. The
+likely cause is the truck cutting USB power when it sleeps, though that is a
+working theory, not a proven one. As a stopgap I capped its CPU speed,
+agreed to keep the cap because the syncs are limited by Wi-Fi and the disk
+anyway, and made its logs survive reboots so the next failure leaves
+evidence. An install on it had also sat half finished for about two weeks
+until a script on the home server completed it overnight. I have a satellite
+link in the truck too, and I asked for only the clips I saved or that
+sentry mode flagged to upload while traveling, over a private tunnel home.
+I have not confirmed that is working, so treat it as a plan.
+
+I also asked SentryUSB to track Cybertruck charging. It was still not
+recording charges correctly when I last checked, and I asked that everything
+treat my overnight free charging window as free and bill the rest at my
+utility's rate. I will not claim that is fixed until the numbers match the
+bill.
+
+Separately, I run a second agent framework on the home server and wanted to
+reach it from my phone through a messaging bot. I tried the setup, asked
+whether it was working, and was still looking for ways to make it faster.
+Treat that as unfinished.
 
 ### The router: cross-domain glue
 
@@ -325,7 +412,10 @@ and a container that could only see its host all took the lab
 offline. The bots generally said what they couldn't reach instead of
 guessing, which is the behavior you want, but the fix was still on me:
 lock the screen instead of sleeping, give the box a stable name, and fix
-the network path.
+the network path. A computer powered from a truck's USB port adds a new one:
+when the truck sleeps the power goes away, and the computer restarts or
+browns out. I capped its CPU and kept its logs across reboots, but the root
+cause is still partly a guess.
 
 **A room of bots can cost more than any one bot.** I put several bots in
 one group chat so they could coordinate on a side project. Every message
@@ -380,8 +470,11 @@ domain, rather than stuffing that work into the router.
    one-off requests scoped, and don't leave a tracker running once it's
    only restating old news. Give each new watch a stop condition from the
    start, either the matter closing or a date, so it cannot outlive the
-   reason you created it. A scheduled brief can also miss a message that
-   isn't at the top of the pile, so treat it as a hint.
+   reason you created it. A routine that watches a market or a price should
+   stay silent when there is nothing to do, and trigger on the event that
+   matters rather than the clock. A scheduled brief can also miss a message that
+   isn't at the top of the pile, so treat it as a hint. Words matter too: "sent" is not "received,"
+   and a mailed check is not a paid bill.
 7. **Prune the fleet.** Every half-finished bot is one more place for work
    to stall. A specialist with no recurring work can sit idle; that's a
    signal to use it or merge it. Prefer a routine on a bot you already
@@ -393,6 +486,10 @@ domain, rather than stuffing that work into the router.
    save the paid bot for tools, accounts, and harder reasoning. An email
    trigger only listens to a bot's own inbox, so a watch on your personal
    mail may have to stay on a slower schedule.
+9. **Give automation an allowlist and a retry cap.** The lab's health
+   checker may fix only what is on a short list, tries three times, and then
+   asks me with a button. Anything irreversible, like a reboot, waits for my
+   tap. Unattended fixes are fine. Unattended surprises are not.
 
 If you work in platform engineering, none of this will surprise you. It's
 least privilege, separation of concerns, and change approval, applied to
