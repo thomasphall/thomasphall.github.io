@@ -1,0 +1,78 @@
+name: Blog Shorts
+on:
+  workflow_run:
+    workflows: ["Build and Deploy"]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      slug:
+        description: Post slug (e.g. vmware-precopy-rosa-cutover)
+        required: true
+        type: string
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  select:
+    if: >-
+      github.ref == 'refs/heads/main' &&
+      (github.event_name == 'workflow_dispatch' ||
+      (github.event.workflow_run.conclusion == 'success' &&
+      github.event.workflow_run.head_repository.full_name == github.repository &&
+      github.event.workflow_run.event != 'pull_request'))
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      slugs: ${{ steps.posts.outputs.slugs }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - run: python -m pip install PyYAML==6.0.3 markdown-it-py==4.0.0
+      - id: posts
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python tools/shorts/select_posts.py
+
+  render:
+    needs: select
+    if: needs.select.outputs.slugs != '[]'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      max-parallel: 2
+      matrix:
+        slug: ${{ fromJSON(needs.select.outputs.slugs) }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: tools/shorts/requirements.txt
+      - run: |
+          command -v ffmpeg || (sudo apt-get update && sudo apt-get install -y ffmpeg)
+          python -m pip install -r tools/shorts/requirements.txt
+      - name: Narrate, render and verify
+        env:
+          SLUG: ${{ matrix.slug }}
+        run: python tools/shorts/render.py "$SLUG"
+      - uses: actions/upload-artifact@v7
+        with:
+          name: short-${{ matrix.slug }}
+          path: tools/shorts/out/${{ matrix.slug }}/
+          retention-days: 30
+          if-no-files-found: error
+          compression-level: 0

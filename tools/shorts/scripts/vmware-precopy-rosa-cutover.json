@@ -1,0 +1,9 @@
+[
+ ["The cutover window", "8 minutes or 40?", "Your VMware disk copy takes eight minutes. So why would you book forty minutes for the cutover?", "clock"],
+ ["Warm migration", "The last copy still matters.", "During a warm migration, the source keeps running. Every new write can add to the data left at shutdown.", "blocks"],
+ ["Worked example", "30 GiB left to move", "Suppose thirty gibibytes remain. At sixty-four mebibytes per second, that final transfer takes eight minutes.", "transfer"],
+ ["Outage budget", "Add the application time.", "Allow four minutes for shutdown, twelve for conversion and boot, and six for application checks.", "budget"],
+ ["Outage budget", "40 minutes in total", "That brings us to thirty minutes. A ten-minute reserve takes the example to forty.", "total"],
+ ["Before you commit", "Rehearse the whole wave.", "Run the pilot with the same number of virtual machines moving at once. Time it until the application works again.", "wave"],
+ ["Field guide", "Plan your ROSA cutover", "Read the full migration guide and try the wave calculator on my blog.", "end"]
+]
