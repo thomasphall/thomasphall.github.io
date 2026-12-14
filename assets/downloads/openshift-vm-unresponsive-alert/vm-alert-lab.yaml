@@ -1,0 +1,141 @@
+apiVersion: kubevirt.io/v1
+kind: VirtualMachine
+metadata:
+  name: vm01
+  namespace: vm-alert-lab
+spec:
+  runStrategy: Manual
+  template:
+    metadata:
+      labels:
+        app: vm01
+    spec:
+      domain:
+        resources:
+          requests:
+            memory: 2Gi
+        devices:
+          disks:
+            - name: rootdisk
+              bootOrder: 1
+              disk:
+                bus: virtio
+            - name: cloudinit
+              disk:
+                bus: virtio
+          interfaces:
+            - name: default
+              masquerade: {}
+              ports:
+                - port: 22
+                - port: 8080
+      networks:
+        - name: default
+          pod: {}
+      volumes:
+        - name: rootdisk
+          containerDisk:
+            image: quay.io/containerdisks/fedora:latest
+        - name: cloudinit
+          cloudInitNoCloud:
+            userData: |
+              #cloud-config
+              ssh_pwauth: false
+              ssh_authorized_keys:
+                - LAB_SSH_PUBLIC_KEY
+              write_files:
+                - path: /var/lib/vm-health/healthz
+                  permissions: '0644'
+                  content: |
+                    ok
+                - path: /etc/systemd/system/vm-health.service
+                  permissions: '0644'
+                  content: |
+                    [Unit]
+                    Description=HTTP endpoint for the VM alert lab
+                    After=network.target
+
+                    [Service]
+                    User=nobody
+                    ExecStart=/usr/bin/python3 -m http.server 8080 --bind 0.0.0.0 --directory /var/lib/vm-health
+
+                    [Install]
+                    WantedBy=multi-user.target
+              runcmd:
+                - [systemctl, daemon-reload]
+                - |
+                  if systemctl is-active --quiet firewalld; then
+                    firewall-cmd --add-port=8080/tcp
+                  fi
+                - [systemctl, enable, --now, vm-health.service]
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: vm01-health
+  namespace: vm-alert-lab
+spec:
+  selector:
+    app: vm01
+  ports:
+    - name: health
+      port: 8080
+      targetPort: 8080
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: vm-blackbox
+  namespace: vm-alert-lab
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: vm-blackbox
+  template:
+    metadata:
+      labels:
+        app: vm-blackbox
+    spec:
+      containers:
+        - name: exporter
+          image: ghcr.io/prometheus/blackbox-exporter:v0.30.0
+          ports:
+            - name: http
+              containerPort: 9115
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: vm-blackbox
+  namespace: vm-alert-lab
+  labels:
+    app: vm-blackbox
+spec:
+  selector:
+    app: vm-blackbox
+  ports:
+    - name: http
+      port: 9115
+      targetPort: http
+---
+apiVersion: monitoring.coreos.com/v1
+kind: ServiceMonitor
+metadata:
+  name: vm01-guest-probe
+  namespace: vm-alert-lab
+spec:
+  selector:
+    matchLabels:
+      app: vm-blackbox
+  endpoints:
+    - port: http
+      path: /probe
+      interval: 30s
+      scrapeTimeout: 5s
+      params:
+        module: [http_2xx]
+        target: ['http://vm01-health:8080/healthz']
+      relabelings:
+        - targetLabel: guest_vm
+          replacement: vm01

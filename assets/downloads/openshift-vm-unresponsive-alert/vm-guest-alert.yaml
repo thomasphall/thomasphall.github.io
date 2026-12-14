@@ -1,0 +1,25 @@
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: vm01-guest-alert
+  namespace: vm-alert-lab
+spec:
+  groups:
+    - name: vm-guest-health
+      rules:
+        - alert: VMGuestUnresponsiveWhileRunning
+          expr: |
+            (
+              max by (namespace, guest_vm) (
+                probe_success{namespace="vm-alert-lab", service="vm-blackbox", guest_vm="vm01"}
+              ) == 0
+            )
+            and on (namespace)
+            (kubevirt_vmi_info{namespace="vm-alert-lab", name="vm01", phase="running"} == 1)
+          for: 2m
+          labels:
+            severity: warning
+            guest_vm: vm01
+          annotations:
+            summary: "Guest endpoint for {{ $labels.namespace }}/{{ $labels.guest_vm }} is unresponsive"
+            description: "The HTTP probe has failed for at least two minutes while the VMI is Running."

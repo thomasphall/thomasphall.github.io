@@ -1,0 +1,102 @@
+{
+  "verification": "Same VMI UID, Linux boot ID and HTTP PID at all stages. Uptime increased and the Kubernetes watch reported no deletion or phase change.",
+  "observations": [
+    {
+      "stage": "baseline",
+      "utc": "2026-12-14T16:01:15Z",
+      "vmi": {
+        "uid": "bdb37765-0707-4a84-9806-89f6ab928763",
+        "created": "2026-12-14T15:56:21Z",
+        "phase": "Running",
+        "node": "crc"
+      },
+      "guest": {
+        "boot_id": "62fd63e4-873a-4f1e-ab93-d59e6f399244",
+        "uptime_seconds": 271.81,
+        "http_pid": 914,
+        "http_process_state": "Ss"
+      },
+      "probe_success": 1,
+      "running_metric": 1,
+      "rule": {
+        "name": "VMGuestUnresponsiveWhileRunning",
+        "state": "inactive",
+        "health": "ok",
+        "duration": 120,
+        "group": "vm-guest-health",
+        "alerts": []
+      }
+    },
+    {
+      "stage": "firing",
+      "utc": "2026-12-14T16:03:48Z",
+      "vmi": {
+        "uid": "bdb37765-0707-4a84-9806-89f6ab928763",
+        "created": "2026-12-14T15:56:21Z",
+        "phase": "Running",
+        "node": "crc"
+      },
+      "guest": {
+        "boot_id": "62fd63e4-873a-4f1e-ab93-d59e6f399244",
+        "uptime_seconds": 425.16,
+        "http_pid": 914,
+        "http_process_state": "Ts"
+      },
+      "probe_success": 0,
+      "running_metric": 1,
+      "rule": {
+        "name": "VMGuestUnresponsiveWhileRunning",
+        "state": "firing",
+        "health": "ok",
+        "duration": 120,
+        "group": "vm-guest-health",
+        "alerts": [
+          {
+            "state": "firing",
+            "activeAt": "2026-12-14T16:01:44.600249879Z",
+            "value": "0e+00",
+            "labels": {
+              "alertname": "VMGuestUnresponsiveWhileRunning",
+              "guest_vm": "vm01",
+              "namespace": "vm-alert-lab",
+              "severity": "warning"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "stage": "cleared",
+      "utc": "2026-12-14T16:05:14Z",
+      "vmi": {
+        "uid": "bdb37765-0707-4a84-9806-89f6ab928763",
+        "created": "2026-12-14T15:56:21Z",
+        "phase": "Running",
+        "node": "crc"
+      },
+      "guest": {
+        "boot_id": "62fd63e4-873a-4f1e-ab93-d59e6f399244",
+        "uptime_seconds": 511.28,
+        "http_pid": 914,
+        "http_process_state": "Ss"
+      },
+      "probe_success": 1,
+      "running_metric": 1,
+      "rule": {
+        "name": "VMGuestUnresponsiveWhileRunning",
+        "state": "inactive",
+        "health": "ok",
+        "duration": 120,
+        "group": "vm-guest-health",
+        "alerts": []
+      }
+    }
+  ],
+  "kubernetes_watch": [
+    {
+      "watch_event": "ADDED",
+      "uid": "bdb37765-0707-4a84-9806-89f6ab928763",
+      "phase": "Running"
+    }
+  ]
+}
