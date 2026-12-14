@@ -47,7 +47,7 @@ required to be up.
 | Hub | 10 cores, 16 GB RAM | Yes | Runs the containers (Home Assistant, Open WebUI, Immich, monitoring), n8n, a last-resort Ollama with a small model, every scheduled job, and the backups |
 | Bulk storage | 4 cores, 4 GB RAM, 4 x 16 TB in RAID 5 | Yes | Photo library, dashcam share, log chunks, overflow for the hub |
 | GPU accelerator | 6 cores / 12 threads, 32 GB RAM, 16 GB GPU memory | No | Preferred host for local LLMs and Immich machine learning when it is on and not running a game |
-| Overflow laptop | 128 GB unified memory | No | Second host for local LLMs: takes overflow when the GPU PC is busy, and its place when the PC is gaming or off |
+| Second host | 128 GB memory | No | Extra local LLM host: takes overflow when the GPU PC is busy, and its place when the PC is gaming or off |
 | Edge appliance | Small computer in the truck | No | Archives dashcam footage to the NAS when it is home |
 
 ```mermaid
@@ -58,13 +58,13 @@ flowchart LR
   end
   subgraph Optional[Allowed to be off]
     GPU[GPU PC<br/>preferred LLM and ML]
-    LAP[Overflow laptop<br/>second LLM host]
+    SEC[Second host<br/>overflow LLM host]
     EDGE[Dashcam computer]
   end
   HUB -- SMB and SSH --> NAS
   HUB -. prefer when up .-> GPU
-  GPU -. busy, gaming, or off .-> LAP
-  LAP -. only if both are out .-> HUB
+  GPU -. busy, gaming, or off .-> SEC
+  SEC -. only if both are out .-> HUB
   EDGE -. sync when home .-> NAS
 ```
 
@@ -76,7 +76,7 @@ lines depends on them.
 These are the rules the rest of the series keeps coming back to.
 
 1. **One machine has to be up. Everything else is optional.** Every GPU-backed
-   path ends on the always-on hub, after the overflow laptop. The GPU PC makes things faster. It never makes
+   path ends on the always-on hub, after the second host. The GPU PC makes things faster. It never makes
    them possible.
 2. **A machine that is allowed to be off does not page me.** The GPU PC has
    no uptime monitor, no Home Assistant automation, and no Grafana alert. When
@@ -101,7 +101,7 @@ These are the rules the rest of the series keeps coming back to.
 1. [Always-On Hub, NAS, and a GPU PC That Is Allowed to Sleep](/posts/home-lab-always-on-gpu-on-demand/):
    the hardware roles, and how a desktop joins a lab without becoming a server.
 2. [Local LLM Routing: Prefer the GPU, Fail Over to the Hub, Get Out of the Way for Games](/posts/local-llm-gpu-failover-gaming-guard/):
-   two routers, an overflow laptop, a gaming guard, and a gate that answers 503 on purpose.
+   two routers, a second host, a gaming guard, and a gate that answers 503 on purpose.
 3. [Immich with GPU Machine Learning, Local Failover, and a Storage Watch](/posts/immich-gpu-ml-failover-storage-watch/):
    photo AI on the GPU when it is free, the hub when it is not, and a
    days-to-full forecast.

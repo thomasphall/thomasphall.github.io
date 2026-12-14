@@ -26,8 +26,8 @@ social_subtitle: Always-on hub · Optional GPU · No down alerts
 The obvious way to build a home lab with a good GPU is to make the GPU box the
 server. It has the most cores, the most RAM, and the card you actually want for
 local models. I went the other way. The always-on part of my lab is a small hub (10 cores, 16 GB RAM) and a NAS. The GPU PC (6 cores / 12 threads, 32 GB RAM, 16 GB GPU memory) is an accelerator that
-the lab uses when it is there and ignores when it is not. A laptop with 128 GB of
-unified memory backs it up as overflow.
+the lab uses when it is there and ignores when it is not. A second host with 128 GB of
+memory backs it up as overflow.
 
 This post covers why, and the specific things I had to set up so a desktop can
 join a lab without becoming a server.
@@ -39,7 +39,7 @@ join a lab without becoming a server.
 | Always-on hub | 10 cores, 16 GB RAM | Colima containers (Home Assistant, Open WebUI, Immich, Grafana, InfluxDB, Uptime Kuma), n8n, Loki and Alloy, Ollama as the last-resort fallback, all LaunchAgent jobs |
 | Bulk storage | 4 cores, 4 GB RAM, 4 x 16 TB in RAID 5 | Photo library, dashcam share, Loki chunks, overflow for the hub |
 | GPU accelerator | 6 cores / 12 threads, 32 GB RAM, 16 GB GPU memory | Preferred Ollama host, Immich machine learning, games |
-| Overflow laptop | 128 GB unified memory | Second Ollama host: overflow when the GPU PC is busy, fallback when it is gaming or off |
+| Second host | 128 GB memory | Extra Ollama host: overflow when the GPU PC is busy, fallback when it is gaming or off |
 | Edge | Small computer in the truck | Dashcam archive to the NAS |
 
 ## Path A vs Path B
@@ -57,7 +57,7 @@ reboots for updates, and it is not on 24/7. If the lab depended on it, every
 one of those would be an outage. With Path B they are a performance change.
 
 The cost of Path B is that the fallback is slower. The chain is the GPU PC, then
-the overflow laptop, then the hub. The 16 GB hub only runs a 4B model, because
+the second host, then the hub. The 16 GB hub only runs a 4B model, because
 larger ones pushed it into swap, so it is the last stop and not the first. I
 accept that. A slow answer at 3 AM is better than no answer because I shut my PC
 down.
@@ -189,7 +189,7 @@ dry-run flag, any time the PC is up.
 | PC rebooted, nobody signed in | Ollama was down until sign-in | Boot-time `ollama serve` task with S4U |
 | Update reboot, nobody signed in | Immich ML and image generation stayed down until sign-in | S4U tasks with a boot trigger (December 10) |
 | Reboot reset `sshd` to Manual | Hub lost SSH, so metrics and updates stopped | Boot task that re-asserts service, profile, and firewall |
-| Game running | Models unloaded, callers failed over to the laptop, then the hub | Gaming guard (part 2) |
+| Game running | Models unloaded, callers failed over to the second host, then the hub | Gaming guard (part 2) |
 | Background analysis job on the hub | Five second UI freezes | Background priority and a maintenance window |
 
 ## SA takeaway

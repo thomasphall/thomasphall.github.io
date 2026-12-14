@@ -25,16 +25,17 @@ social_subtitle: Ollama · Open WebUI · n8n · Gaming guard
 
 The lab has one GPU worth using for local models: a 16 GB GPU in
 my desktop (6 cores / 12 threads, 32 GB RAM). It is also the card I game on, and the PC is not on all the
-time. Behind it sit two slower machines. A laptop with 128 GB of unified memory is the second choice. The
+time. Behind it sit two slower machines. A second host with 128 GB of
+memory is the second choice. The
 always-on hub (10 cores, 16 GB RAM) is the last resort: it is always on, but it is much slower on anything
 bigger than a small model, and it already runs most of the lab.
 
 So the routing rule is simple to say and took a few tries to get right:
 
 1. Prefer the GPU PC when it is on, not gaming, and not already busy with a request.
-2. Use the laptop as overflow when the PC is busy, and as the fallback when the PC is gaming or off.
+2. Use the second host as overflow when the PC is busy, and as the fallback when the PC is gaming or off.
 3. If both are busy, queue the request for whichever machine frees up first.
-4. Use the always-on hub only when neither the PC nor the laptop can be reached, and only with a small model.
+4. Use the always-on hub only when neither the PC nor the second host can be reached, and only with a small model.
 5. When a game starts, get off the GPU immediately, and make every caller fail
    over without waiting on a timeout.
 6. When the game ends, come back on your own.
@@ -45,7 +46,7 @@ Since December 1 the routers pick a model by task type: quick questions, code,
 hard reasoning (proofs, math, logic, trade-offs, planning, and long input), and
 prompts with an image attached. Each host maps a task type to its own model.
 
-| Task type | GPU PC (6 cores / 12 threads, 32 GB RAM, 16 GB GPU memory) | Overflow laptop (128 GB unified memory) | Always-on hub (10 cores, 16 GB RAM, last resort) |
+| Task type | GPU PC (6 cores / 12 threads, 32 GB RAM, 16 GB GPU memory) | Second host (128 GB memory) | Always-on hub (10 cores, 16 GB RAM, last resort) |
 | --------- | ------------------------------------------- | ---------------------------------------- | ------------------------------------------------ |
 | Quick | `qwen3.5:9b` | `qwen4:35b-a3b` | `qwen3.5:4b` |
 | Code | `qwen2.5-coder:14b` | `qwen4:35b-a3b` | `qwen3.5:4b` |
@@ -96,12 +97,12 @@ and why, and the elapsed seconds.
 flowchart TD
   REQ[Request] --> CLS{Task type:<br/>quick, code,<br/>reasoning, image}
   CLS --> PC[GPU PC<br/>model by task type]
-  PC -- busy --> LAP[Overflow laptop<br/>qwen4:35b-a3b]
-  PC -- gaming or off --> LAP
-  LAP -- unreachable too --> HUB[Hub<br/>qwen3.5:4b]
+  PC -- busy --> SEC[Second host<br/>qwen4:35b-a3b]
+  PC -- gaming or off --> SEC
+  SEC -- unreachable too --> HUB[Hub<br/>qwen3.5:4b]
 ```
 
-If the PC and the laptop are both busy, the request does not spill to the hub.
+If the PC and the second host are both busy, the request does not spill to the hub.
 It waits and goes to whichever one frees up first.
 
 ### Classifying without burning a model call
@@ -120,13 +121,13 @@ or host name and skip it.
 ### Health checks that cost almost nothing
 
 Each candidate gets a short check against `/api/version`, then `/api/tags`.
-The PC gets a 1 second budget in Open WebUI and 3.5 seconds in n8n. The laptop
+The PC gets a 1 second budget in Open WebUI and 3.5 seconds in n8n. The second host
 gets 1.5 seconds and the hub 6 seconds. Results are cached for 10 seconds when a
 host is up and 20 seconds when it is down, so a dead host costs one short check.
 An off or gaming PC costs about 1 to 2 seconds before the request moves on.
 
 A host that passes the health check can still fail mid-request. The first-token
-wait is 90 seconds for the PC, 150 seconds for the laptop, and 45 seconds for
+wait is 90 seconds for the PC, 150 seconds for the second host, and 45 seconds for
 everything else. A stream that goes silent for 90 seconds fails over to the
 next healthy host in the chain, and there is one 4 second retry on "server busy."
 
@@ -187,10 +188,10 @@ and the gate took over that job.
 
 Since December 8 a second small service on the hub sits in front of the gate. It
 reads the in-flight count from the gate's status. The PC's Ollama runs one
-request at a time, so the threshold is 1: a second request goes to the laptop,
+request at a time, so the threshold is 1: a second request goes to the second host,
 which also takes one at a time. When both are busy the request waits, up to 15
 minutes, and goes to whichever frees up first. The hub is only used when neither the PC
-nor the laptop is available, and then only with the 4B model.
+nor the second host is available, and then only with the 4B model.
 
 The hub comes last because it is the slowest machine I have and it is also doing
 everything else. On December 8, a 9B model left loaded in the hub's Ollama held
@@ -232,7 +233,7 @@ From my notes, with a forced "fake game":
 
 - Ollama stopped within one guard check.
 - An n8n request that named the GPU PC explicitly answered through the hub
-  fallback in about 10 seconds. That test ran before the laptop joined the chain.
+  fallback in about 10 seconds. That test ran before the second host joined the chain.
 - The Open WebUI Auto health check on the PC failed in about 2 seconds and
   moved on.
 - After forcing gaming off and the 45 second cooldown, Ollama and Immich ML
@@ -241,9 +242,9 @@ From my notes, with a forced "fake game":
 From the overflow router tests:
 
 - A lone request ran on the PC.
-- Four and five concurrent requests put one on the laptop and queued the rest on
+- Four and five concurrent requests put one on the second host and queued the rest on
   the PC, with the hub untouched.
-- A simulated game, and a PC that was off, both sent requests to the laptop.
+- A simulated game, and a PC that was off, both sent requests to the second host.
 
 ## One bug worth knowing about
 
