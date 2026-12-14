@@ -236,6 +236,24 @@ moved the recorder database to a Docker volume with `db_url`. Statistics calls
 went from failing to returning in milliseconds. This method depends on
 statistics, so that fix came first.
 
+**Hide the sensors that are wrong on purpose.** The same missing home battery
+left two gateway sensors reporting a bogus 0% battery, which made the
+Maintenance view show two low batteries that did not exist. On December 10 I
+hid those two entities instead of deleting them, so Maintenance is quiet and
+the history is still there if I need it.
+
+## Where the numbers show up in Grafana
+
+The backup-hours panels live on the battery health dashboard in Grafana as well
+as on a home and energy dashboard. They had been removed from battery health in an
+earlier dashboard cleanup. On December 8 I put all eight back as one
+collapsed row: backup kWh, hours left now, hours left on the 24 hour and 7 day
+averages, the two load averages, and a chart each for backup hours and house
+load. Collapsed rows are not queried until opened, so the duplicate panels cost
+nothing while the row is closed. The original panel definitions are saved in a
+file that the dashboard generator re-inserts, so regenerating the dashboards does
+not lose them.
+
 ## Path A vs Path B
 
 **Path A: trust the vehicle app's estimate.** No setup. But it is a black box,

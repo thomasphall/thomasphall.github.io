@@ -66,7 +66,7 @@ and Immich sees the real 64-bit numbers. The host mount stays for other uses.
 
 The stock Immich compose file stays untouched so upgrades are a file swap. A
 separate override sets restart policies and memory limits so Immich cannot
-crowd out Home Assistant, Grafana, Open WebUI, and Paperless in the same VM:
+crowd out Home Assistant, Grafana, and Open WebUI in the same VM:
 
 ```yaml
 # docker-compose.override.yml (pattern)
@@ -99,6 +99,15 @@ Home Assistant restart:
 If your containers share a VM with no swap, a memory limit that is too tight
 looks exactly like a network problem from the client side.
 
+**Update, December 8: the VM went from 8 GiB to 6 GiB.** Host swap was already
+about 4.1 of 5.1 GB used when I shrank the VM with one stop and start. The VM's footprint on the host fell from about 8.2 GB to
+about 6.2 GB. Host swap use barely moved, from about 4.1 GB to about 4.0 GB ten
+minutes later. Inside the VM, about 1.9 GB was still available. All 27
+containers came back, with no out-of-memory kills and no container restarts, so
+I did not raise it to 7 GiB. The per-container limits above did not change. If
+you resize a Colima VM, check the start script too: mine passes the memory flag
+on every start, and it would have quietly put 8 back.
+
 ## ML on the GPU, with automatic fallback
 
 ### The GPU PC side
@@ -122,11 +131,16 @@ instead:
 - `MACHINE_LEARNING_MODEL_TTL=300`: the process exits after 5 idle minutes to
   free VRAM, and a runner loop restarts it on the next need.
 
-The runner is a scheduled task that starts at logon and idles while a pause
-flag file exists. That flag is what the gaming guard from
+The runner is a scheduled task that idles while a pause flag file exists. That
+flag is what the gaming guard from
 [part 2](/posts/local-llm-gpu-failover-gaming-guard/) creates when a game
-starts. Because the task starts at logon, GPU offload only happens while I am
-signed in. That is fine for this machine.
+starts, and the runner stops its own child process when the flag appears.
+
+It used to start only at logon, so GPU offload only happened while I was signed
+in. Since December 10 the task runs as my user with S4U (no stored password),
+with a boot trigger after a short delay plus the old logon trigger. After an
+update reboot, machine learning is back on the GPU with nobody signed in, and I
+confirmed CUDA works from that session.
 
 ### The hub side
 

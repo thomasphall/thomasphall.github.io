@@ -64,8 +64,7 @@ local success stamp and alerts if the newest backup is more than two days old.
 Encrypted archives are great for disasters and annoying for "I broke one
 database." So a second nightly job creates a separate restore point for each app:
 
-- Postgres apps (Immich, Paperless) with `pg_dumpall --clean` or `pg_dump`,
-  gzipped.
+- Postgres apps (Immich) with `pg_dumpall --clean` or `pg_dump`, gzipped.
 - Home Assistant's recorder database with SQLite's backup API, run inside the
   container.
 - n8n and the other SQLite app databases.
@@ -88,6 +87,15 @@ on failure. A restore looks like:
 ```bash
 gunzip -c immich_postgres.sql.gz | docker exec -i <immich-postgres-container> psql -U postgres -d postgres
 ```
+
+### Proving the restore: a monthly test
+
+A dump you have never restored is still a hope. So on the second of every month,
+early in the morning, a job restores the newest backup set into a scratch folder
+and into throwaway Postgres containers with no network and a 1 GB memory cap. It
+checks integrity and row counts for each app database, then deletes the scratch
+copy and the containers. It never touches live services. The result goes to a
+Home Assistant sensor and one push. The first run, on December 10, passed.
 
 ### Layer 3: Time Machine
 
@@ -123,10 +131,10 @@ cleanup job runs daily in the early morning at low priority (`Nice 10`,
 
 - `brew cleanup -s` (`brew autoremove` is reported, never run).
 - Files in `~/Library/Caches` older than 30 days, for apps that are not
-  running. Browser, meeting, editor, Plex, Ollama, and OS system caches are
+  running. Browser, meeting, editor, Ollama, and OS system caches are
   always skipped.
 - Log rotation in `~/Library/Logs`: logs over 50 MB keep their last 10 MB, and
-  rotated logs older than 30 days are deleted. Plex logs are left alone.
+  rotated logs older than 30 days are deleted.
 - Xcode DerivedData and simulator caches, if present.
 - **Trash items older than 30 days.** This needs Full Disk Access for the job.
   Without it, the job logs a warning and skips Trash.
@@ -138,7 +146,7 @@ cleanup job runs daily in the early morning at low priority (`Nice 10`,
 - `docker builder prune` for build cache older than 7 days.
 - `fstrim` inside the Colima VM.
 
-**Report only, never deleted:** Ollama models, Plex data, local Time Machine
+**Report only, never deleted:** Ollama models, app data, local Time Machine
 snapshots, large files in Downloads, and unused tagged Docker images older than
 14 days.
 
@@ -149,6 +157,22 @@ reboots.
 
 It holds a lock, has `--dry-run` and `--apply`, and pushes a notification only
 if it freed at least 1 GiB or free space is still under 25 GiB.
+
+### Two small jobs that fill gaps
+
+- **A daily log rotation.** The cleanup job only rotated logs over 50 MB. Since December 8 a separate daily job rotates any
+  live log over 10 MB in the hub's log folders. It keeps the newest 2 MB in place
+  (copy, then truncate, so the writers keep appending and nothing restarts),
+  gzips the older head, keeps 4 rotated files, and deletes them after 30 days.
+  The first run rotated three logs between 16 and 23 MB, and the content stayed
+  continuous across the compressed and live files. One side effect: Alloy
+  may re-read the kept tail once after a truncation, so a small duplicate
+  slice can show up in Loki.
+- **Rollback image pruning.** Before an upgrade the weekly update job tags the
+  old container image so it can roll back. Those tags pile up. Since December 10
+  a small script keeps only the newest rollback tag per image and removes the
+  rest with a plain `docker rmi`, never forced and never a prune. The first run
+  removed 36 old tags and freed about 2.2 GB inside the VM.
 
 ### What I learned about "freeing space" in a VM
 
@@ -218,6 +242,22 @@ Assistant cannot watch itself, which is why Kuma is the primary service check.
 Alerts from Kuma, the backup watchdog, the storage watch, and the cleanup jobs
 all end up as Home Assistant push notifications on my phone. Nothing else
 pages me.
+
+### Self-healing, with an allowlist
+
+A small on-box job, lab-keeper, ticks every minute and does a full health pass
+every 15 minutes. It checks the services, every container, the scheduled jobs,
+disks, RAID and drive health on the NAS, certificate expiry, and whether the
+backups are fresh. Machines that are allowed to be off never alert.
+
+It can fix a short list of things by itself: restart a listed scheduled job,
+restart one listed container (never Home Assistant, never the VM, never a prune),
+or start the emergency disk cleanup. An HTTP failure has to repeat on two passes
+before it acts, and it gets 3 tries per problem before it stops and tells me. No
+cloud model is involved. When an alert fires, a local model writes a short
+explanation and a suggested fix, but a suggestion only becomes a one-tap button
+if it is already on the allowlist, and I tap it. Nothing outside the allowlist
+ever runs on its own.
 
 ### "Without exposing endpoints"
 

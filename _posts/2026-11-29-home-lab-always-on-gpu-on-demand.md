@@ -26,7 +26,8 @@ social_subtitle: Always-on hub · Optional GPU · No down alerts
 The obvious way to build a home lab with a good GPU is to make the GPU box the
 server. It has the most cores, the most RAM, and the card you actually want for
 local models. I went the other way. The always-on part of my lab is a small hub (10 cores, 16 GB RAM) and a NAS. The GPU PC (6 cores / 12 threads, 32 GB RAM, 16 GB GPU memory) is an accelerator that
-the lab uses when it is there and ignores when it is not.
+the lab uses when it is there and ignores when it is not. A second host with 128 GB of
+memory backs it up as overflow.
 
 This post covers why, and the specific things I had to set up so a desktop can
 join a lab without becoming a server.
@@ -35,9 +36,10 @@ join a lab without becoming a server.
 
 | Role | Resources | Runs |
 | ---- | ------------------------ | ---- |
-| Always-on hub | 10 cores, 16 GB RAM | Colima containers (Home Assistant, Open WebUI, Immich, Paperless, Grafana, InfluxDB, Uptime Kuma), n8n, Loki and Alloy, Ollama as the fallback, all LaunchAgent jobs |
+| Always-on hub | 10 cores, 16 GB RAM | Colima containers (Home Assistant, Open WebUI, Immich, Grafana, InfluxDB, Uptime Kuma), n8n, Loki and Alloy, Ollama as the last-resort fallback, all LaunchAgent jobs |
 | Bulk storage | 4 cores, 4 GB RAM, 4 x 16 TB in RAID 5 | Photo library, dashcam share, Loki chunks, overflow for the hub |
 | GPU accelerator | 6 cores / 12 threads, 32 GB RAM, 16 GB GPU memory | Preferred Ollama host, Immich machine learning, games |
+| Second host | 128 GB memory | Extra Ollama host: overflow when the GPU PC is busy, fallback when it is gaming or off |
 | Edge | Small computer in the truck | Dashcam archive to the NAS |
 
 ## Path A vs Path B
@@ -54,10 +56,11 @@ I run Path B. The GPU PC is my desktop first. I play games on it, it
 reboots for updates, and it is not on 24/7. If the lab depended on it, every
 one of those would be an outage. With Path B they are a performance change.
 
-The cost of Path B is that the fallback is slower. The 16 GB hub runs the
-same small model the PC runs, but it is not going to keep up with a 16 GB GPU on
-the bigger model. I accept that. A slow answer at 3 AM is better than no answer
-because I shut my PC down.
+The cost of Path B is that the fallback is slower. The chain is the GPU PC, then
+the second host, then the hub. The 16 GB hub only runs a 4B model, because
+larger ones pushed it into swap, so it is the last stop and not the first. I
+accept that. A slow answer at 3 AM is better than no answer because I shut my PC
+down.
 
 ## The always-on hub: what "always on" actually took
 
@@ -82,19 +85,19 @@ because I shut my PC down.
 ### The lesson that cost me a Zoom call
 
 The hub froze for about five seconds at a time during a video call. The cause
-was not the lab services. Plex had just added a large TV library and was running
-intro and credits detection at normal priority, at roughly 368% CPU, while swap
-was already tight.
+was not the lab services. A background indexing and analysis job had just been
+pointed at a large new library and was running at normal priority, at roughly
+368% CPU, while swap was already tight.
 
-The fix was to put media analysis where it belongs:
+The fix was to put heavy analysis where it belongs:
 
-- Plex scanner processes run at background priority, and intro and credits
-  detection moved from "as soon as media is added" to the scheduled maintenance
-  window.
-- A small watcher applies `taskpolicy -b` and `nice 20` to Plex analysis
-  transcoders, but leaves playback transcoders alone.
-- The library refresh job asks Plex for a normal, non-forced refresh through its
-  local API on a fixed schedule, and skips the run if a meeting is in progress.
+- Scanner processes run at background priority, and the heavy analysis moved
+  from "as soon as new files appear" to the scheduled maintenance window.
+- A small watcher applies `taskpolicy -b` and `nice 20` to the analysis helper
+  processes, but leaves interactive ones alone.
+- The library refresh job asks the app for a normal, non-forced refresh through
+  its local API on a fixed schedule, and skips the run if a meeting is in
+  progress.
 
 After the change, load average dropped from about 8 or 9 to the 4 to 6 range
 during a scan, and there were no new swapouts during the check. The general rule: an always-on hub that is
@@ -115,6 +118,12 @@ just because it was off.
   boot.
 - **Check connectivity after a reboot.** I verify that the hub can still reach
   the services it needs.
+- **GPU services start at boot too.** The Immich machine learning runner and the
+  image generation service used to start only at logon, so an update reboot left
+  them down until I signed in. Since December 10 they are scheduled tasks that run
+  as my user with S4U (no stored password), with a boot trigger after a short
+  delay, and the old logon trigger stays as a backstop. I confirmed the GPU is
+  usable from a session with no one signed in.
 - **Ollama starts at boot, not at logon.** A scheduled task runs `ollama serve`
   at startup after a 45 second delay. It runs as my user with S4U, so it needs
   no stored password and no interactive login. If the Ollama API already answers,
@@ -154,20 +163,22 @@ data it shows OFFLINE. Nothing pages.
 
 ### Updatable, without wrecking a game
 
-The weekly lab update job includes a desktop step that runs over SSH:
+Updates run on two schedules. A daily pass applies the updates that do not need
+a reboot, and the weekly job on Sunday does the rest. Both include a desktop
+step that runs over SSH:
 
 - Ollama is upgraded with `winget` unless a model is loaded, then the boot task
   is restarted.
 - Every other `winget` upgrade is applied one package at a time, silently.
 - The whole step is skipped when GPU use is 40% or more, because that probably
-  means I am playing something.
-- One VPN client is skipped because its installer resets networking and would
-  cut the SSH session that is running the update.
-- It never reboots. A pending restart shows up in the weekly summary and I pick
+  means I am playing something. The daily pass also checks the gaming gate first.
+- One networking package is skipped because its installer resets networking and
+  would cut the SSH session that is running the update.
+- It never reboots. A pending restart shows up in the daily report and I pick
   the time.
 
-The weekly run is scheduled when the PC is usually off, so most weeks it logs
-one line and moves on. I can run the desktop step by hand from the hub, with a
+The weekly run is scheduled when the PC is usually off, so it often logs
+one line and moves on, and the daily pass catches the PC on the days it is up. I can run the desktop step by hand from the hub, with a
 dry-run flag, any time the PC is up.
 
 ## Failure modes I have actually hit
@@ -176,9 +187,10 @@ dry-run flag, any time the PC is up.
 | ------------- | ---------------- | ----------- |
 | PC off | Routers skipped it after a short health check; metrics showed OFFLINE | Working as designed |
 | PC rebooted, nobody signed in | Ollama was down until sign-in | Boot-time `ollama serve` task with S4U |
+| Update reboot, nobody signed in | Immich ML and image generation stayed down until sign-in | S4U tasks with a boot trigger (December 10) |
 | Reboot reset `sshd` to Manual | Hub lost SSH, so metrics and updates stopped | Boot task that re-asserts service, profile, and firewall |
-| Game running | Models unloaded, callers failed over to the hub | Gaming guard (part 2) |
-| Plex analysis on the hub | Five second UI freezes | Background priority and a maintenance window |
+| Game running | Models unloaded, callers failed over to the second host, then the hub | Gaming guard (part 2) |
+| Background analysis job on the hub | Five second UI freezes | Background priority and a maintenance window |
 
 ## SA takeaway
 

@@ -22,7 +22,7 @@ social_subtitle: SentryUSB · NAS quota · Retention jobs
 > own vehicle on my own NAS. Paths and names are generic.
 {: .prompt-info }
 
-In [Tesla Sentry to Synology NAS with a Raspberry Pi](/posts/tesla-sentry-synology-archive/)
+In [Tesla Sentry clips to the NAS with a small truck computer](/posts/tesla-sentry-synology-archive/)
 I covered getting dashcam and Sentry clips off the truck: a small computer in the truck running
 SentryUSB pretends to be the USB drive, and when the truck is home it syncs the
 footage over Wi-Fi to a dedicated share on the NAS.
@@ -160,6 +160,20 @@ Mbps, which matches the archive rate SentryUSB reports. A big backlog is not
 a quick sync. If the truck sleeps before the sync finishes, the rest
 waits for next time. Retention has to assume the archive is sometimes behind.
 
+## Shipping the truck computer's logs
+
+The truck computer also ships its own journal to the log stack on the hub (part
+6). On December 9 I fixed a stale-cursor bug in that shipper. It saves a journal
+cursor so it knows where to resume, but the entry that cursor pointed at could
+disappear: the journal rotated, or the last second of journal was lost in a
+power cut. The shipper then had nowhere valid to resume from.
+
+It now checks that the saved cursor still points at a real journal entry. If it
+does not, it resumes from the timestamp of the last line it shipped, and a 4xx
+answer from the log store drops that batch instead of retrying it forever. I
+verified that lines show up in the log store within seconds, and that the hourly
+counts are continuous except for the hours the computer was off.
+
 ## SA takeaway
 
 Retention is part of the design, not cleanup you add later. Decide three things
@@ -173,6 +187,11 @@ Next: [part 6, backups, disk cleanup, and observability](/posts/home-lab-backups
 
 ## Related posts
 
-- [Tesla Sentry to Synology NAS with a Raspberry Pi](/posts/tesla-sentry-synology-archive/)
-- [Archiving Blink Camera Clips to a Synology NAS](/posts/blink-camera-synology-archive/)
+- [Tesla Sentry clips to the NAS with a small truck computer](/posts/tesla-sentry-synology-archive/)
+- [Archiving Blink Camera Clips to a NAS](/posts/blink-camera-synology-archive/)
 - [Home lab series overview](/posts/home-lab-overview/)
+
+<!-- PART 7 PENDING: uncomment this item when Part 7 is published. The link would
+     404 before then. Title is TBD; the slug is the draft's permalink.
+- [Part 7 title TBD: truck computer brownouts, a CPU cap, and syncing over Starlink](/posts/truck-computer-brownouts-cpu-cap-starlink-sync/)
+-->
