@@ -27,7 +27,7 @@ description: >-
 
 # Fill in the protocol & hostname for your site.
 # E.g. 'https://username.github.io', note that it does not end with a '/'.
-url: "https://blog.thall.site"
+url: "https://thomasphall.github.io"
 
 github:
   username: thomasphall
@@ -47,7 +47,7 @@ social:
 # jekyll-seo-tag Person / BlogPosting.author (name + url, not a Twitter handle)
 author:
   name: Thomas Hall
-  url: "https://blog.thall.site/about/"
+  url: "https://thomasphall.github.io/about/"
 
 # Site Verification Settings
 # Google Search Console: property → Settings → Ownership verification → HTML tag.

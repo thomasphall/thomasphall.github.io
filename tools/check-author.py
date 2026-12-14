@@ -3,7 +3,7 @@ from importlib import import_module
 from xml.etree import ElementTree
 Head = import_module('test-social-cards').Head
 root=Path('_site')
-base='https://blog.thall.site/'
+base='https://thomasphall.github.io/'
 urls={node.text for node in ElementTree.parse(root/'sitemap.xml').findall('./{*}url/{*}loc')}
 assert base+'sitemap.xml' in (root/'robots.txt').read_text()
 def schema(path):
