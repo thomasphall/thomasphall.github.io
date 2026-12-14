@@ -1,0 +1,36 @@
+- name: VMware migration
+  url: /start-here/
+  icon: route
+  caption: Assess, migrate and recover
+  intro: Translate vSphere concepts, rehearse a cutover and define when to roll back.
+  posts: [vsphere-to-openshift-translation-guide, vmware-precopy-rosa-cutover, vmware-to-openshift-migration-rollback]
+- name: Virtualization
+  url: /virtualization/
+  icon: server
+  caption: Size and operate VM clusters
+  intro: Start with the capacity you can lose during maintenance. Rehearse a drain, then test a move between clusters.
+  posts: [openshift-virtualization-spare-capacity, openshift-virtualization-vm-maintenance-capacity, acm-217-cross-cluster-vm-live-migration, openshift-virtualization-production-readiness, openshift-vm-unresponsive-alert]
+- name: Enterprise AI
+  url: /enterprise-ai/
+  icon: microchip
+  caption: Benchmark and govern AI
+  intro: Choose how to share GPUs, measure inference latency and decide which actions an agent can take.
+  posts: [openshift-5-gpu-dra-mig-agent-sandbox-mcp-gateway, openshift-shared-kv-cache-benchmark, enmaas-open-source-inference-gateway, red-hat-ai-3-6-returns-agent]
+- name: Platform engineering
+  url: /platform-engineering/
+  icon: layer-group
+  caption: Manage fleets and upgrades
+  intro: Decide when to upgrade, plan how GitOps changes reach clusters and schedule hardware maintenance.
+  posts: [openshift-4-22-vs-5-0-upgrade-decision, acm-5-argo-cd-agent-push-to-pull, update-server-firmware-from-openshift]
+- name: Security
+  url: /security/
+  icon: shield-alt
+  caption: Review access and exposure
+  intro: Review agent permissions, identify vulnerable guest packages and test changes to TLS.
+  posts: [openshift-5-lightspeed-agent-access, rhacs-5-rhel-vm-vulnerability-scanning, openshift-post-quantum-rsa-migration]
+- name: Homelab
+  url: /homelab/
+  icon: flask
+  caption: Build and test at home
+  intro: Tour my home lab, see how I handle backups and try a VM on Apple silicon.
+  posts: [home-lab-overview, home-lab-backups-cleanup-observability, openshift-virtualization-on-mac, openshift-vm-unresponsive-alert]

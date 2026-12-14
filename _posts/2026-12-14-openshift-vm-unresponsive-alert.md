@@ -1,4 +1,5 @@
 ---
+mermaid: true
 title: "How to Alert on an Unresponsive OpenShift VM Without Restarting It"
 description: >-
   Alert on a running OpenShift VM whose guest stops responding. Follow a tested
@@ -20,6 +21,18 @@ social_subtitle: Guest probe · PromQL · No VM restart
 A VM can stay `Running` in OpenShift Virtualization while the application inside it stops responding. To catch that outage, I paired the VirtualMachineInstance (VMI) phase with an HTTP probe running outside the guest. The rule fires after two minutes of continuous probe failure while the VMI is still `Running`. It has no restart action.
 
 I tested this on Red Hat OpenShift Local 5.0.0 with OpenShift Virtualization 5.0.0 and an ARM64 Fedora guest. My lab used an experimental CRC launch configuration that exposed nested KVM on an Apple M4 Pro. Use a cluster that supports OpenShift Virtualization if you need a supported setup. The same idea of checking application availability independently of VM state also applies when [upgrading OpenShift while VMs stay running](/posts/upgrading-openshift-while-vms-stay-running/). [OpenShift Local requirements](https://crc.dev/docs/installing/)
+
+## How the alert works
+
+```mermaid
+flowchart TD
+    A["Blackbox Exporter"] -->|HTTP probe| B["Guest health endpoint"]
+    A -->|probe_success| C["Prometheus rule"]
+    D["KubeVirt metrics"] -->|VMI phase| C
+    C --> E{"Probe failed and VM running for two minutes?"}
+    E -->|Yes| F["Fire warning"]
+    E -->|No| G["No firing alert"]
+```
 
 ## What happened in the lab
 
@@ -169,6 +182,18 @@ Resume the process. After a successful scrape and the next evaluation, open the 
 ```bash
 sudo systemctl kill --signal=SIGCONT vm-health.service
 ```
+
+## If the alert stays silent
+
+Check the two sides of the rule separately in the metrics console.
+
+| Observation | What to check |
+| --- | --- |
+| No probe series | Check the exporter target and ServiceMonitor labels. A missing sample cannot satisfy the comparison with zero. |
+| Probe returns zero but the rule has no result | Confirm that the running VMI series has the same namespace and the expected VM name. |
+| Alert is pending | Check how long both conditions have held. The rule requires two continuous minutes. |
+
+Compare your results with the [recorded lab observations](/assets/downloads/openshift-vm-unresponsive-alert/vm-alert-evidence.json).
 
 ## Wrap-up
 

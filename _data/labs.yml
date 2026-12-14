@@ -1,0 +1,19 @@
+openshift-vm-unresponsive-alert:
+  status: Lab tested · Experimental setup
+  version: OpenShift Local and Virtualization 5.0.0
+  needs: ARM64 Fedora guest, user workload monitoring and a test HTTP service
+  includes: PromQL, manifests, console screenshots and continuity evidence
+  validated: December 14, 2026
+  level: Intermediate
+openshift-virtualization-on-mac:
+  status: Lab tested · Experimental setup
+  version: OpenShift Local 5.0.0
+  needs: Apple silicon with nested virtualization support
+  includes: ARM64 VM setup, M4 Pro benchmarks and restart troubleshooting
+  level: Advanced
+acm-217-cross-cluster-vm-live-migration:
+  status: Configuration walkthrough
+  version: Red Hat ACM 2.17
+  needs: A hub and two managed OpenShift Virtualization clusters
+  includes: GitOps configuration, migration paths and guest continuity checks
+  level: Advanced

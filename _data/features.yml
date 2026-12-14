@@ -1,0 +1,12 @@
+- title: Will pre-copy finish before cutover?
+  category: Migration
+  icon: stopwatch
+  url: /posts/vmware-precopy-rosa-cutover/
+- title: How much spare capacity do you need?
+  category: Virtualization
+  icon: calculator
+  url: /posts/openshift-virtualization-spare-capacity/
+- title: Will a shared KV cache speed up inference?
+  category: Enterprise AI
+  icon: memory
+  url: /posts/openshift-shared-kv-cache-benchmark/

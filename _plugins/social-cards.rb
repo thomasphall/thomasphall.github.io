@@ -11,7 +11,8 @@ class SocialCards < Jekyll::Generator
   priority :low
 
   def generate(site)
-    posts = site.posts.docs.select do |post|
+    pages = site.pages.select { |page| page.url == "/" && page.data["layout"] == "home" }
+    posts = (site.posts.docs + site.collections.fetch("tabs").docs + pages).select do |post|
       post.data['og_image'].to_s.empty? && !post.data['image']
     end
     return if posts.empty?
@@ -20,9 +21,9 @@ class SocialCards < Jekyll::Generator
       categories = Array(post.data['categories'])
       {
         id: post.relative_path,
-        slug: post.data['slug'],
+        slug: post.data['slug'] || 'page-' + (post.url == '/' ? 'home' : post.url.delete('/')),
         title: post.data['social_title'] || post.data['title'],
-        label: post.data['social_label'] || categories.join(' / '),
+        label: post.data['social_label'] || (categories.empty? ? 'Thomas Hall' : categories.join(' / ')),
         subtitle: post.data['social_subtitle'] || '',
         category: categories.include?('Security') ? 'Security' : categories.first,
         author: site.config.dig('social', 'name') || site.config['title'],
@@ -54,7 +55,7 @@ class SocialCards < Jekyll::Generator
         site.static_files << Jekyll::StaticFile.new(site, site.source, directory, card.fetch('filename'))
       end
     end
-    Jekyll.logger.info 'Social cards:', "#{posts.length} post previews ready"
+    Jekyll.logger.info 'Social cards:', "#{posts.length} previews ready"
   rescue Errno::ENOENT => e
     raise Jekyll::Errors::FatalException, "Social cards need Python and Pillow: #{e.message}"
   end

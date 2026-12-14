@@ -1,0 +1,32 @@
+{% assign lab = site.data.labs[page.slug] %}
+{% assign guide = nil %}
+{% assign follow = nil %}
+{% for path in site.data.paths %}
+  {% if path.posts contains page.slug %}
+    {% assign guide = path %}
+    {% for slug in path.posts %}
+      {% if slug == page.slug %}
+        {% assign next_slug = path.posts[forloop.index] %}
+        {% if next_slug %}{% assign follow = site.posts | where: 'slug', next_slug | first %}{% endif %}
+        {% break %}
+      {% endif %}
+    {% endfor %}
+    {% break %}
+  {% endif %}
+{% endfor %}
+<aside class="th-summary" aria-label="Article overview">
+  {% if lab %}
+    <strong>{{ lab.status }}</strong>
+    <dl>
+      <dt>Environment</dt><dd>{{ lab.version }}</dd>
+      <dt>Level</dt><dd>{{ lab.level }}</dd>
+      <dt>Prerequisites</dt><dd>{{ lab.needs }}</dd>
+      <dt>Includes</dt><dd>{{ lab.includes }}</dd>
+      {% if lab.validated %}<dt>Last validated</dt><dd>{{ lab.validated }}</dd>{% endif %}
+    </dl>
+  {% else %}
+    <strong>{{ page.categories | join: ' / ' | escape }}</strong> ·
+    {% if guide %}<a href="{{ guide.url | relative_url }}">{{ guide.name }} guide</a>{% else %}<a href="{{ '/articles/' | relative_url }}">All articles</a>{% endif %}
+    {% if page.content contains '<pre' %} · Code examples{% endif %}
+  {% endif %}
+</aside>

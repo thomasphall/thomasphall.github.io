@@ -1,0 +1,9 @@
+<div class="th-next">
+{% if follow %}
+  Read next · <a href="{{ follow.url | relative_url }}">{{ follow.title | escape }}</a>
+{% elsif guide %}
+  More in <a href="{{ guide.url | relative_url }}">{{ guide.name }}</a>
+{% else %}
+  <a href="{{ '/guides/' | relative_url }}">Browse field guides by topic →</a>
+{% endif %}
+</div>

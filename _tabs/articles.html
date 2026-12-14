@@ -1,0 +1,22 @@
+---
+title: All Articles
+permalink: /articles/
+icon: fas fa-book-open
+order: 8
+social_label: Thomas Hall
+description: Browse articles by date, category or tag.
+---
+<nav class="th-links" aria-label="Article indexes">
+<a href="{{ '/categories/' | relative_url }}">Categories</a>
+<a href="{{ '/tags/' | relative_url }}">Tags</a>
+<a href="{{ '/archives/' | relative_url }}">Archives</a>
+</nav>
+{% assign years = site.posts | where_exp: 'item', 'item.hidden != true' | group_by_exp: 'post', 'post.date | date: "%Y"' %}
+{% for year in years %}
+<h2>{{ year.name }}</h2>
+<ul class="list-unstyled">
+{% for entry in year.items %}
+<li class="mb-2"><small>{{ entry.date | date: "%b %d" }}</small> &nbsp; <a href="{{ entry.url | relative_url }}">{{ entry.title | escape }}</a></li>
+{% endfor %}
+</ul>
+{% endfor %}

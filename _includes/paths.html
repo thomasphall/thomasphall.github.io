@@ -1,0 +1,5 @@
+<div class="th-grid">
+{% for path in site.data.paths %}
+<a class="th-tile" href="{{ path.url | relative_url }}"><i class="fas fa-{{ path.icon }}" aria-hidden="true"></i><strong>{{ path.name }}</strong><small>{{ path.caption }}</small></a>
+{% endfor %}
+</div>

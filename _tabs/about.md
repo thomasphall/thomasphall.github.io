@@ -1,11 +1,25 @@
 ---
-# the default layout is 'page'
+title: About Me
 icon: fas fa-info-circle
-order: 4
+order: 9
+social_label: About
+social_title: Thomas Hall
+social_subtitle: Staff OpenShift Solutions Architect · Houston, TX
 ---
 
-I'm Thomas Hall, a solutions architect focused on hybrid cloud and platform
-engineering. I work at Red Hat; this site is personal. Based in Houston, TX.
+I’m Thomas Hall, a Staff OpenShift Solutions Architect at Red Hat based in Houston, Texas.
+I help teams plan VMware migrations and decide how they’ll run virtual machines, containers and AI workloads on OpenShift.
+
+The questions I care about tend to come up before a change window. Can we drain a host with the capacity we have? How do we know the application stayed available? What would make us roll back?
+
+I write down the assumptions, commands and measurements behind those decisions so you can repeat the work in your own environment.
+
+## Where to start
+
+- **Planning a migration?** Walk through the [VMware migration guide](/start-here/) with your infrastructure and application teams.
+- **Preparing for production?** Bring the [calculator and readiness checklist](/tools/) to your design review.
+- **Trying something at home?** Follow a [hands-on lab](/labs/) and compare your results with mine.
+- **Running AI workloads?** Explore [inference, GPU sharing and agent permissions](/enterprise-ai/).
 
 ## Links
 

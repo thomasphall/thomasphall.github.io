@@ -4,8 +4,8 @@ description: >-
   Plan your VMware to OpenShift Virtualization move with a guided reading
   path through assessment, design, testing, migration, recovery, and daily operations.
 permalink: /start-here/
-icon: fas fa-compass
-order: 0
+icon: fas fa-route
+order: 2
 ---
 
 This guide is for VMware administrators and platform teams planning a move

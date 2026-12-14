@@ -1,0 +1,15 @@
+---
+title: Start Here
+permalink: /guides/
+order: 1
+icon: fas fa-compass
+social_label: Reading paths
+description: Find a starting point for your next OpenShift project.
+---
+<p>Choose a topic for a short reading list, or start with a decision your team needs to make.</p>
+{% include paths.html %}
+<ol class="th-steps">
+{% for path in site.data.paths %}
+<li><a href="{{ path.url | relative_url }}">{{ path.name }}</a><p>{{ path.intro }}</p></li>
+{% endfor %}
+</ol>

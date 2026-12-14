@@ -1,0 +1,9 @@
+{% assign path = site.data.paths | where: "url", page.url | first %}
+<p>{{ path.intro }}</p>
+<ol class="th-steps">
+{% for slug in path.posts %}
+  {% assign entry = site.posts | where: "slug", slug | first %}
+  <li><a href="{{ entry.url | relative_url }}">{{ entry.title | escape }}</a><p>{{ entry.description | escape }}</p></li>
+{% endfor %}
+</ol>
+<a href="{{ '/guides/' | relative_url }}">Browse all topics →</a>

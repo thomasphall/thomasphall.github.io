@@ -12,7 +12,7 @@ from PIL import Image, ImageDraw, ImageFont, __version__ as pillow_version
 
 WIDTH, HEIGHT, SCALE = 1200, 630, 2
 FONT_PATH = Path(__file__).parent / "fonts" / "Inter.ttf"
-BACKGROUND = "#101c2e"
+BACKGROUND = "#151b26"
 FOREGROUND = "#f7f9fc"
 MUTED = "#abbcd0"
 ACCENTS = {"Security": "#ffad91", "Homelab": "#8de0c4"}
@@ -81,7 +81,7 @@ def render(job, destination):
     title = str(job["title"]).strip()
     label = str(job["label"]).strip().upper()
     subtitle = str(job.get("subtitle", "")).strip()
-    accent = ACCENTS.get(job.get("category"), "#82b4ff")
+    accent = ACCENTS.get(job.get("category"), "#ff9388")
     image = Image.new("RGB", (WIDTH * SCALE, HEIGHT * SCALE), BACKGROUND)
     draw = ImageDraw.Draw(image)
 
@@ -89,7 +89,7 @@ def render(job, destination):
         draw.rectangle(tuple(v * SCALE for v in box), fill=fill)
 
     # A restrained grid mark and a wide color band survive small link thumbnails.
-    rectangle((0, 0, WIDTH, 12), accent)
+    rectangle((0, 0, WIDTH, 12), "#df3c41")
     for x, y in [(1080, 60), (1107, 60), (1080, 87), (1107, 87)]:
         rectangle((x, y, x + 17, y + 17), accent if x == 1107 and y == 60 else "#314864")
 

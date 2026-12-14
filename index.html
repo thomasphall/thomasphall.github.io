@@ -1,11 +1,21 @@
 ---
 layout: home
+social_title: OpenShift field guides
+social_label: Thomas Hall
+social_subtitle: Virtualization · Platform engineering · Enterprise AI
 ---
-
-<nav aria-label="OpenShift Virtualization guides" class="mt-4 px-xl-1">
-  <ul class="list-unstyled mb-0" style="display: flex; flex-wrap: wrap; gap: 0.75rem 1.5rem;">
-    <li><a href="{{ '/start-here/' | relative_url }}">Plan a VMware migration</a></li>
-    <li><a href="{{ '/posts/openshift-virtualization-spare-capacity/' | relative_url }}#try-the-capacity-calculator">Estimate spare capacity</a></li>
-    <li><a href="{{ '/posts/openshift-virtualization-production-readiness/' | relative_url }}">Check production readiness</a></li>
-  </ul>
-</nav>
+<section class="th-hero">
+  <span>Thomas Hall &nbsp; / &nbsp; Staff OpenShift Solutions Architect at Red Hat</span>
+  <h1>OpenShift field guides</h1>
+  <p>Plan a VMware migration, test a cluster under load or measure the cost of running AI. Here’s how I work through those decisions.</p>
+  <div><a href="{{ '/guides/' | relative_url }}">Explore guides →</a><a href="{{ '/tools/' | relative_url }}">Tools &amp; calculators</a><a href="#latest">Latest articles ↓</a></div>
+</section>
+<h2 class="th-label">Browse by topic</h2>
+{% include paths.html %}
+<h2 class="th-label">Featured guides</h2>
+<div class="th-grid">
+{% for feature in site.data.features %}
+<a class="th-tile th-feature" href="{{ feature.url | relative_url }}"><span><i class="fas fa-{{ feature.icon }}" aria-hidden="true"></i> {{ feature.category }}</span><strong>{{ feature.title }}</strong></a>
+{% endfor %}
+</div>
+<h2 class="th-label" id="latest">Latest articles</h2>

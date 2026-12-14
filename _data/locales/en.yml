@@ -11,12 +11,26 @@ layout:
 tabs:
   # format: <filename_without_extension>: <value>
   home: Home
-  start-here: VMware to OpenShift
+  start-here: VMware Migration
   vmware to openshift migration guide: VMware to OpenShift Migration Guide
   categories: Categories
   tags: Tags
   archives: Archives
-  about: About
+  about: About Me
+  about me: About Me
+  start here: Start Here
+  virtualization: Virtualization
+  enterprise ai: Enterprise AI
+  platform engineering: Platform engineering
+  security: Security
+  homelab: Homelab
+  tools & calculators: Tools & Calculators
+  labs & guides: Labs & Guides
+  all articles: All Articles
+  tools: Tools & Calculators
+  guides: Start Here
+  labs: Labs & Guides
+  articles: All Articles
 
 # the text displayed in the search bar & search results
 search:
