@@ -214,6 +214,23 @@ oc --context=crc-admin -n crc-virt-check logs --tail=-1 \
 
 The checks answer different questions. The VMI phase shows that OpenShift started the instance. The serial console shows that the guest booted. The QEMU flag confirms hardware acceleration.
 
+## 5. Measure the performance cost on an M4 Pro
+
+I compared a Fedora 45 ARM64 container with a separate Fedora 45 ARM64 VM on the same OpenShift Local 5.0.0 cluster. The VM had one vCPU and used hardware-accelerated KVM. Both the container and the VM launcher had a verified one-CPU limit. I ran one workload at a time and report medians from three runs.
+
+The single-threaded `sysbench` CPU test measured **5,028 events/s in the container** and **4,771 events/s in the VM**, a **5.1% drop**. The storage difference was larger.
+
+| Disk workload | Container (MiB/s) | VM (MiB/s) | Container p99 (ms) | VM p99 (ms) |
+| --- | ---: | ---: | ---: | ---: |
+| Sequential read | 13,931 | 8,220 | 1.00 | 2.28 |
+| Sequential write | 6,247 | 3,159 | 2.24 | 38.01 |
+| Mixed random read | 36.42 | 7.02 | 0.138 | 0.913 |
+| Mixed random write | 15.67 | 3.05 | 0.342 | 0.987 |
+
+I used `fio` 3.42 with direct I/O and `libaio` against a prewritten 1 GiB scratch file. Sequential reads and writes used 1 MiB blocks at queue depth 8. The mixed test used 4 KiB blocks at queue depth 1, with 70% reads and 30% writes. Each run measured 12 seconds after a 2-second warmup. The p99 values are medians of the per-run I/O completion percentiles. [fio output documentation](https://fio.readthedocs.io/en/latest/fio_doc.html#interpreting-the-output)
+
+The container wrote to an XFS-backed Kubernetes `emptyDir`. The VM wrote to ext4 on a virtio scratch disk backed by a qcow2 file, with QEMU configured for `cache=none`. The VM delivered about **81% less throughput** in both directions of the mixed test. That gap reflects the full storage paths, including the filesystems and virtual disk layers. Repeated passes over the same 1 GiB file can still benefit from host-side caching even with direct I/O inside Linux. Treat the sequential figures as warm lab results for this setup.
+
 ## If the local cluster gets stuck on restart
 
 If CRC reports that its VM is running but the OpenShift API stays unreachable, check `kubelet` and CRI-O inside the CRC VM before reinstalling anything. I hit a CRI-O startup stall involving an existing Multus configuration. Moving the generated config aside and letting Multus recreate it brought the cluster back. That was recovery for a specific symptom in this lab. [CRI-O and Multus startup issue and recovery](https://github.com/okd-project/okd/issues/2361)
