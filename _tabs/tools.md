@@ -3,10 +3,16 @@ title: Tools & Calculators
 order: 5
 permalink: /tools/
 icon: fas fa-calculator
-social_label: OpenShift Virtualization
-social_subtitle: Capacity planning · Readiness checklist · VM alert lab
-description: Estimate spare capacity, download a production readiness workbook and reproduce a guest availability alert.
+social_label: OpenShift field guides
+social_subtitle: Migration · Capacity · Upgrades · AI costs
+description: Plan VMware migrations, worker capacity, live migration bandwidth, GPU demand, upgrade windows and token costs.
 ---
+
+Choose a planning scenario or [check spare capacity](#estimate-spare-capacity) on an existing cluster. Replace the sample values with measurements from your environment. Calculations run in your browser.
+
+{% include planners.html %}
+
+For a worked example, see [VMware pre-copy and cutover timing](/posts/vmware-precopy-rosa-cutover/). For AI workloads, compare the estimate with a [measured inference benchmark](/posts/openshift-shared-kv-cache-benchmark/).
 
 ## Estimate spare capacity
 

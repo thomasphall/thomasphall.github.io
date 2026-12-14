@@ -1,0 +1,17 @@
+<link rel="stylesheet" href="{{ '/assets/css/planners.css' | relative_url }}">
+<noscript>Enable JavaScript to run the interactive planners.</noscript>
+<div id="planning" hidden>
+  <label for="plan-kind">Choose a calculator</label>
+  <select id="plan-kind"></select>
+  <p data-hint></p>
+  <form>
+    <fieldset></fieldset>
+    <output aria-live="polite" aria-atomic="true"></output>
+    <div>
+      <button type="button" data-export>Download estimate</button>
+      <button type="button" data-reset>Reset example</button>
+    </div>
+  </form>
+  <details open><summary>How this estimate works</summary><p data-note></p></details>
+</div>
+<script defer src="{{ '/assets/js/planners.js' | relative_url }}"></script>

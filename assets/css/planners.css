@@ -1,0 +1,18 @@
+#planning { border:1px solid var(--main-border-color); border-radius:14px; padding:clamp(.9rem,3vw,1.5rem); background:var(--card-bg); margin:1rem 0 }
+#planning label { display:block; font-size:.93rem; font-weight:600; line-height:1.4 }
+#planning select,#planning input { width:100%; min-width:0; border:1px solid #878d98; border-radius:6px; padding:.6rem; color:var(--heading-color); background:var(--main-bg); font:inherit; margin-top:.4rem }
+#planning select { font-size:1.08rem; font-weight:650 }
+#planning p { margin:.6rem 0 1rem; line-height:1.5 }
+#planning fieldset,#planning output { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:1rem; align-items:end }
+#planning legend { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%) }
+#planning output { margin:1.3rem 0; padding:1rem; background:#151b26; color:#dbe3eb; border-radius:10px; font-size:.9rem; align-items:start }
+#planning output strong { display:block; color:white; font-size:1.18rem; overflow-wrap:anywhere }
+#planning output span:first-child strong,#planning output b { color:#ffb1a7 }
+#planning output b { grid-column:1/-1 }
+#planning form div { display:flex; flex-wrap:wrap; gap:.65rem }
+#planning button { border-radius:7px; padding:.55rem .9rem; font-size:.9rem; border:1px solid #888; background:transparent; color:inherit }
+#planning button[data-export] { background:#b92530; color:white; border-color:#b92530 }
+#planning button:disabled { opacity:.6 }
+#planning details { margin-top:1.1rem; font-size:.92rem }
+#planning summary { font-weight:650 }
+@media(max-width:540px){#planning fieldset {grid-template-columns:1fr} #planning output {gap:.6rem} #planning select {font-size:1rem} #planning input {font-size:16px}}
