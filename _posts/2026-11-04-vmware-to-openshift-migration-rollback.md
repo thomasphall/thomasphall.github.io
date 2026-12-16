@@ -293,6 +293,7 @@ who owns the service.
 
 ## Related posts
 
+- [Hyper-V to OpenShift Virtualization — Planning Your First Cold Migration](/posts/hyper-v-openshift-cold-migration/)
 - [Migrate Oracle Databases to OpenShift Virtualization](/posts/oracle-database-vsphere-to-openshift-virt/)
 - [vSphere to OpenShift Virtualization: Translation Guide](/posts/vsphere-to-openshift-translation-guide/)
 - [OADP for OpenShift VMs: Backup Is Not DR](/posts/oadp-vms-backup-is-not-dr/)

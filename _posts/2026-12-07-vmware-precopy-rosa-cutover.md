@@ -48,3 +48,8 @@ For a **45-minute** window, that leaves **13 minutes** for the final copy after 
 Set a separate deadline for deciding whether to roll back before the destination accepts writes. Once the new application has accepted a transaction, bringing the old VM back involves deciding what to do with the new data. [Roll Back After Migrating to OpenShift Virtualization](https://thomasphall.github.io/posts/vmware-to-openshift-migration-rollback/)
 
 Before I start a wave, I want three things in the change record: when the last successful incremental snapshot was taken, how much data we expect to remain at shutdown, and how long the service took to pass its checks in rehearsal. If those numbers fit the window at the concurrency we actually tested, the application owner has a defensible basis for the go decision.
+
+## Related posts
+
+- [Hyper-V to OpenShift Virtualization — Planning Your First Cold Migration](/posts/hyper-v-openshift-cold-migration/)
+- [Roll Back After Migrating to OpenShift Virtualization](/posts/vmware-to-openshift-migration-rollback/)

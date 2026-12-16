@@ -306,6 +306,7 @@ long enough to cover the time needed to acquire and prepare more capacity.
 
 ## Related posts
 
+- [VMware Is Only Half the Conversation — What About Your Horizon Desktops?](/posts/horizon-desktops-openshift/)
 - [Is OpenShift Virtualization Ready for Your Production VMs?](/posts/openshift-virtualization-production-readiness/)
 - [Benchmark OpenShift VMs Before the First Migration Wave](/posts/benchmark-openshift-vms-before-migration/)
 - [Upgrading OpenShift While VMs Stay Running](/posts/upgrading-openshift-while-vms-stay-running/)

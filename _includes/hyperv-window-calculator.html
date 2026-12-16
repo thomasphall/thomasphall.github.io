@@ -1,0 +1,17 @@
+<link rel="stylesheet" href="{{ '/assets/css/vm-capacity.css' | relative_url }}">
+<div class="vm-capacity" id="hyperv-window">
+  <p class="vm-capacity-intro"><strong>Cold migration window estimator</strong><br>Enter the totals for one cutover. Use a measured aggregate rate for a concurrent wave.</p>
+  <noscript><p>Enable JavaScript to use the calculator. The formula and worked example above remain available.</p></noscript>
+  <form id="hyperv-window-form" hidden>
+    <div class="vm-capacity-fields">
+      <label for="hyperv-size">Data (GiB)<input id="hyperv-size" name="size" type="number" min="0.01" step="any" value="480" required></label>
+      <label for="hyperv-rate">Effective rate (MiB/s)<input id="hyperv-rate" name="rate" type="number" min="0.01" step="any" value="120" required></label>
+      <label for="hyperv-fixed">Shutdown, conversion, boot and validation (min)<input id="hyperv-fixed" name="fixed" type="number" min="0" step="any" value="30" required></label>
+      <label for="hyperv-reserve">Recovery reserve (min)<input id="hyperv-reserve" name="reserve" type="number" min="0" step="any" value="25" required></label>
+      <label for="hyperv-window-min">Approved window (min)<input id="hyperv-window-min" name="windowMin" type="number" min="1" step="any" value="120" required></label>
+    </div>
+    <p class="vm-capacity-status" id="hyperv-window-result" aria-live="polite">Copy 69 min. Forward work 99 min. Decide by minute 95. Short by 4 min.</p>
+    <p class="vm-capacity-hint">Copy minutes round up. The decision deadline is the approved window minus the recovery reserve. Values stay in this page and are not saved.</p>
+  </form>
+</div>
+<script src="{{ '/assets/js/hyperv-window.js' | relative_url }}" defer></script>
