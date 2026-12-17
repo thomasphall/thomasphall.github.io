@@ -25,10 +25,18 @@ I write down the assumptions, commands and measurements behind those decisions s
 
 My topics include VM migration planning, guest availability and the cost of running AI workloads. [Download my speaker bio](/assets/author/speaker-bio.txt) or [open my headshot](/assets/author/headshot.jpg). For speaking inquiries, [contact me on LinkedIn](https://www.linkedin.com/in/thomasphall).
 
+**Talks and demos**
+
+- **Red Hat Summit 2021:** "Achieving digital transformation in oil & gas with Schlumberger and Red Hat," co-presented with SLB.
+- **NVIDIA GTC 2021:** "Delivering High Performance Graphics in Containers."
+- **KubeCon + CloudNativeCon North America 2021:** OpenShift Virtualization demo at the Red Hat booth (booth demo, not a conference session).
+- **KubeCon + CloudNativeCon North America 2024 and 2025:** booth SME at the Red Hat booth.
+
 ## Links
 
 - [GitHub](https://github.com/thomasphall)
 - [LinkedIn](https://www.linkedin.com/in/thomasphall)
+- [X (@thomasphall_pro)](https://x.com/thomasphall_pro)
 - More at [linktr.ee/thomasphall](https://linktr.ee/thomasphall)
 
 ## Disclaimer
