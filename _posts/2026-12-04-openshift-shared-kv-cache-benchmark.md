@@ -1,6 +1,6 @@
 ---
 title: "Will a Shared KV Cache Help Your AI Workload?"
-description: "Benchmark local and shared prefix caching on OpenShift with cold and warm requests, cross-replica traffic, and p95 time to first token."
+description: "Benchmark local and shared KV prefix caching for AI inference on OpenShift with cold and warm requests, cross-replica traffic, and p95 time to first token."
 categories: [OpenShift, AI]
 tags: [openshift, ai-inference, vllm, kv-cache, performance]
 date: 2026-12-04 00:00:00 -0600
@@ -45,3 +45,9 @@ Measure **client-observed p95 TTFT** from the start of the request to the first 
 Before the test, set a target tied to the service’s latency objective. For example, if the assistant regularly misses its first-token target during peak traffic, ask whether the shared cache gets it back under that target without slowing unique prompts or increasing errors. Then take the shared tier out of service in the lab and measure what callers see. Include the extra storage and network capacity in the decision.
 
 If reuse pays off mostly when requests land back on the same replica, I'd test affinity and keep an eye on uneven load. If matching requests routinely land on different replicas and cross-node reuse moves the mixed-workload p95 enough to meet the service target, I'd pilot shared caching on that workload first.
+
+## Related posts
+
+- [Cut Token Spend with a Governed Inference Gateway](/posts/enmaas-open-source-inference-gateway/)
+- [OpenShift 5 AI with GPU Slices, Agent Sandbox and MCP](/posts/openshift-5-gpu-dra-mig-agent-sandbox-mcp-gateway/)
+- [Enterprise AI Guide](/enterprise-ai/)

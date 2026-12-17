@@ -1,8 +1,8 @@
 ---
 title: "What I'd Let an AI Agent Touch on OpenShift 5"
 description: >-
-  How I'd scope MCP access with RBAC, decide which changes need human
-  approval, and audit remediation in OpenShift Lightspeed 2.
+  How I'd scope MCP access for AI agents with RBAC, decide which OpenShift
+  changes need human approval, and audit remediation in OpenShift Lightspeed 2.
 date: 2026-11-25 00:00:00 -0600
 categories: [OpenShift, Automation]
 tags: [openshift, automation, security, gitops]

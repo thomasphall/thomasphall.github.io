@@ -1,6 +1,6 @@
 ---
 title: "Would an AI Assistant Shorten Your On-Call Triage?"
-description: "Replay sanitized OpenShift incidents, compare assisted and unassisted triage, and score diagnosis time, evidence quality, and escalation."
+description: "Replay sanitized OpenShift incidents, compare AI-assisted and unassisted on-call triage, and score diagnosis time, evidence quality, and escalation quality."
 categories: [OpenShift]
 tags: [openshift, lightspeed, observability, incident-response]
 date: 2026-11-30 00:00:00 -0600
@@ -53,3 +53,9 @@ An offline packet tests how the assistant reasons over a fixed set of evidence. 
 Set the bar before you run the cases. For a first pilot, I'd look for less time to an evidence-backed diagnosis with no increase in misses or late escalations. Report the result case by case alongside the median. With a small set of incidents, one easy win can move the median while the assistant still struggles with the cases that wake up a second team.
 
 If the gains come from sorting events and assembling a timeline, that's where I'd use it first. When an incident crosses ownership boundaries, I'd judge the assistant by the quality of the handoff. A short note with the affected scope, the evidence so far, and the next check gives the receiving engineer something they can act on.
+
+## Related posts
+
+- [What I'd Let an AI Agent Touch on OpenShift 5](/posts/openshift-5-lightspeed-agent-access/)
+- [How to Alert on an Unresponsive OpenShift VM Without Restarting It](/posts/openshift-vm-unresponsive-alert/)
+- [Enterprise AI Guide](/enterprise-ai/)

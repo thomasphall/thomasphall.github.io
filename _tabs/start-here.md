@@ -102,6 +102,15 @@ before executing the first production cutover.
 - [Migrate Oracle Databases to OpenShift Virtualization](/posts/oracle-database-vsphere-to-openshift-virt/)
   is the additional design review for Oracle workloads, including the choice
   between a VM move and a database migration.
+- [Will Your VMware Pre-Copy Finish Before the ROSA Cutover?](/posts/vmware-precopy-rosa-cutover/)
+  measures incremental copy rounds so the final delta fits the cutover
+  window, and sets a deadline for the go/no-go decision.
+- [Hyper-V to OpenShift Virtualization — Planning Your First Cold Migration](/posts/hyper-v-openshift-cold-migration/)
+  sizes the downtime for Hyper-V sources, where the VM is off before its
+  disks are copied.
+- [VMware Is Only Half the Conversation — What About Your Horizon Desktops?](/posts/horizon-desktops-openshift/)
+  plans a desktop pool pilot around the morning sign-in rush, which a
+  server migration wave doesn't cover.
 
 **Leave this stage with:** a migration runbook that names the owners,
 application checks, cutover window, and rollback decision point.
@@ -144,3 +153,9 @@ who approves changes, and when maintenance and recovery rehearsals happen.
 
 For more specific questions, browse the [migration articles](/tags/migration/),
 [storage articles](/tags/storage/), or the [full archive](/archives/).
+
+**Related guides:** After the move, size and operate the destination with the
+[Virtualization guide](/virtualization/). If the same clusters will also run
+inference, see the [Enterprise AI guide](/enterprise-ai/). The
+[Tools & calculators](/tools/) page has planners for migration windows and
+spare capacity.

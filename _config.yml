@@ -21,9 +21,8 @@ title: Thomas Hall
 tagline: OpenShift, virtualization, and platform engineering
 
 description: >-
-  Personal site of Thomas Hall, a solutions architect focused on hybrid cloud
-  and platform engineering. Opinions are my own and do not represent Red Hat
-  or any other organization. Houston, TX.
+  OpenShift field guides by Thomas Hall, Staff OpenShift Solutions Architect:
+  VMware migration planning, OpenShift Virtualization, and AI and GPU workloads.
 
 # Fill in the protocol & hostname for your site.
 # E.g. 'https://username.github.io', note that it does not end with a '/'.

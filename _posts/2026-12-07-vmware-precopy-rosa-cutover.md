@@ -1,6 +1,6 @@
 ---
 title: "Will Your VMware Pre-Copy Finish Before the ROSA Cutover?"
-description: "Measure VMware pre-copy rounds, size a migration wave, and budget the application outage before moving VMs to Red Hat OpenShift Service on AWS."
+description: "Measure VMware pre-copy rounds, size a migration wave, and budget the application outage window before moving VMware VMs to Red Hat OpenShift Service on AWS."
 categories: [OpenShift, Virtualization]
 tags: [openshift, rosa, vmware, migration, mtv]
 date: 2026-12-07 00:00:00 -0600
@@ -53,3 +53,4 @@ Before I start a wave, I want three things in the change record: when the last s
 
 - [Hyper-V to OpenShift Virtualization — Planning Your First Cold Migration](/posts/hyper-v-openshift-cold-migration/)
 - [Roll Back After Migrating to OpenShift Virtualization](/posts/vmware-to-openshift-migration-rollback/)
+- [VMware to OpenShift Migration Guide](/start-here/)
