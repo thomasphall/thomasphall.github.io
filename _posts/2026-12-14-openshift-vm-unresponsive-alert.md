@@ -8,6 +8,7 @@ date: 2026-12-14 10:06:00 -0600
 categories: [OpenShift, Virtualization]
 tags: [openshift, openshift-virtualization, homelab]
 permalink: /posts/openshift-vm-unresponsive-alert/
+youtube_short: "M9GOcTM9Yt0"
 social_label: OpenShift Virtualization
 social_title: |-
   Alert when a running VM

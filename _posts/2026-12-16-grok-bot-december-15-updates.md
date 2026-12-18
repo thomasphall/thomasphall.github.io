@@ -8,6 +8,7 @@ date: 2026-12-16 14:00:00 -0600
 categories: [AI, Productivity]
 tags: [grok-bot, ai-agents, automation, personal-productivity]
 permalink: /posts/grok-bot-december-15-updates/
+youtube_short: "-9AO_yO8jvs"
 social_title: |-
   What's new
   in Grok Bot

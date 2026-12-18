@@ -6,6 +6,8 @@ date: 2026-12-02 07:00:00 -0600
 categories: [OpenShift, Security]
 tags: [openshift, security, dra, gpu, agent-sandbox, mcp]
 permalink: /posts/openshift-5-gpu-dra-mig-agent-sandbox-mcp-gateway/
+youtube_short: "0skJqgEKNEk"
+youtube_short_at: "2026-12-26T09:00:00-06:00"
 ---
 
 > Personal site note. These views are my own and do not necessarily represent Red Hat.

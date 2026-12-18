@@ -98,6 +98,14 @@ permalink: /posts/external-secrets-vs-secrets-store-csi/
       cards; `image:` is rendered as a cover photo at the top of the post.
       This overrides automatic card generation. Non-post pages fall back
       to `assets/img/og/site.png`.
+- [ ] `youtube_short:` — quoted 11-character YouTube Short id. The post layout
+      renders a 9:16 player (`youtube-nocookie.com/embed`) and a link to
+      `https://youtube.com/shorts/<id>`. Optional `youtube_short_at:` is an
+      ISO-8601 timestamp with a Central Time offset, for example
+      `"2026-12-19T09:00:00-06:00"`. Before that instant the page shows a
+      “Coming …” note and does not embed the video. The player mounts in the
+      browser when the timestamp is reached, so a scheduled Short does not
+      show YouTube’s private-video state.
 - [ ] External “Further reading” for official docs (does not replace Related posts).
       When a post overlaps an OpenShift PoC topic, link the matching page on
       [openshift-ssa.github.io/openshift-poc](https://openshift-ssa.github.io/openshift-poc/home/)
