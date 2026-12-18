@@ -45,3 +45,53 @@ main a.th-tile:hover, main a.th-tile:focus-visible { border-color:#df3c41; color
   .th-summary dl { display:block }
 }
 @media(max-width:360px) { .th-grid { grid-template-columns:1fr } }
+
+.yt-short {
+  margin: 0 0 1.5rem;
+  max-width: min(100%, 360px);
+}
+.yt-short-frame {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 9 / 16;
+  border-radius: 12px;
+  overflow: hidden;
+  background: #151b26;
+  border: 1px solid var(--main-border-color, #8886);
+}
+.yt-short-frame iframe {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+.yt-short-pending {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: .35rem;
+  padding: 1.15rem 1.15rem 1.25rem;
+  background: radial-gradient(ellipse at top right, #393342, transparent 55%), #151b26;
+  color: #edf2f8;
+}
+.yt-short-pending span {
+  color: #ffc0b8;
+  font-size: .8rem;
+  font-weight: 600;
+  letter-spacing: .02em;
+}
+.yt-short-pending strong {
+  font-size: 1.2rem;
+  font-weight: 700;
+  letter-spacing: -.02em;
+  line-height: 1.3;
+}
+.yt-short-link {
+  margin: .6rem 0 0;
+  font-size: .9rem;
+  font-weight: 600;
+}

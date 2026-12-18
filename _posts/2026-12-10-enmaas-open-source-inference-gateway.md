@@ -7,6 +7,8 @@ date: 2026-12-10 07:00:00 -0600
 categories: [OpenShift, AI]
 tags: [openshift, ai-inference, vllm, llm-d]
 permalink: /posts/enmaas-open-source-inference-gateway/
+youtube_short: "oFZ6rhTNPiI"
+youtube_short_at: "2026-12-21T09:00:00-06:00"
 social_label: OpenShift AI
 social_title: |-
   Cut token spend

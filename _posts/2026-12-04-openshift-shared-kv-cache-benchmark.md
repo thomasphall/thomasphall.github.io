@@ -5,6 +5,8 @@ categories: [OpenShift, AI]
 tags: [openshift, ai-inference, vllm, kv-cache, performance]
 date: 2026-12-04 00:00:00 -0600
 permalink: /posts/openshift-shared-kv-cache-benchmark/
+youtube_short: "-L6TfueXgE8"
+youtube_short_at: "2026-12-24T09:00:00-06:00"
 social_title: |-
   Will a shared KV cache
   help your AI workload?

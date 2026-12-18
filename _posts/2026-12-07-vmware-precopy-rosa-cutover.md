@@ -5,6 +5,8 @@ categories: [OpenShift, Virtualization]
 tags: [openshift, rosa, vmware, migration, mtv]
 date: 2026-12-07 00:00:00 -0600
 permalink: /posts/vmware-precopy-rosa-cutover/
+youtube_short: "qW7LImtLERA"
+youtube_short_at: "2026-12-23T09:00:00-06:00"
 social_title: |-
   Will VMware pre-copy finish
   before the ROSA cutover?

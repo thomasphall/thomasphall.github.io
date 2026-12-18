@@ -1,0 +1,73 @@
+{% assign short_id = page.youtube_short | default: "" | strip %}
+{% if short_id.size > 0 %}
+  {% assign short_live = true %}
+  {% if page.youtube_short_at %}
+    {% assign short_epoch = page.youtube_short_at | date: "%s" | plus: 0 %}
+    {% assign now_epoch = site.time | date: "%s" | plus: 0 %}
+    {% if short_epoch > now_epoch %}
+      {% assign short_live = false %}
+    {% endif %}
+  {% endif %}
+  {% assign short_title = page.title | default: "YouTube Short" | prepend: "YouTube Short: " %}
+  {% assign short_when = page.youtube_short_at | date: "%B %-d, %Y at %-I:%M %p" %}
+  <aside
+    class="yt-short"
+    id="youtube-short-{{ short_id | escape }}"
+    aria-label="YouTube Short"
+    {% unless short_live %}
+      data-youtube-short="{{ short_id | escape }}"
+      data-publish-at="{{ page.youtube_short_at | escape }}"
+      data-title="{{ short_title | escape }}"
+    {% endunless %}
+  >
+    <div class="yt-short-frame">
+      {% if short_live %}
+        <iframe
+          src="https://www.youtube-nocookie.com/embed/{{ short_id | uri_escape }}"
+          title="{{ short_title | escape }}"
+          allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+          allowfullscreen
+          referrerpolicy="strict-origin-when-cross-origin"
+          loading="lazy"
+        ></iframe>
+      {% else %}
+        <div class="yt-short-pending">
+          <span>YouTube Short</span>
+          <strong>Coming <time datetime="{{ page.youtube_short_at | escape }}">{{ short_when }} CT</time></strong>
+        </div>
+      {% endif %}
+    </div>
+    <p class="yt-short-link">
+      <a href="https://youtube.com/shorts/{{ short_id | uri_escape }}">Watch on YouTube Shorts</a>
+    </p>
+  </aside>
+  {% unless short_live %}
+    <script>
+      (function () {
+        var root = document.getElementById("youtube-short-{{ short_id | escape }}");
+        if (!root) return;
+        var at = Date.parse(root.getAttribute("data-publish-at"));
+        var id = root.getAttribute("data-youtube-short");
+        if (!id || !isFinite(at)) return;
+        function mount() {
+          if (Date.now() < at) return;
+          var frame = root.querySelector(".yt-short-frame");
+          if (!frame || frame.querySelector("iframe")) return;
+          var iframe = document.createElement("iframe");
+          iframe.src = "https://www.youtube-nocookie.com/embed/" + encodeURIComponent(id);
+          iframe.title = root.getAttribute("data-title") || "YouTube Short";
+          iframe.setAttribute("allow", "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share");
+          iframe.setAttribute("allowfullscreen", "");
+          iframe.setAttribute("referrerpolicy", "strict-origin-when-cross-origin");
+          iframe.loading = "lazy";
+          frame.replaceChildren(iframe);
+        }
+        mount();
+        if (Date.now() < at) {
+          setTimeout(mount, at - Date.now());
+          document.addEventListener("visibilitychange", mount);
+        }
+      })();
+    </script>
+  {% endunless %}
+{% endif %}

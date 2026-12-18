@@ -5,6 +5,8 @@ date: 2026-12-16 08:00:00 -0600
 categories: [OpenShift, Virtualization]
 tags: [openshift, openshift-virtualization, migration, mtv, hyper-v]
 permalink: /posts/hyper-v-openshift-cold-migration/
+youtube_short: "rr5NZHmI-1s"
+youtube_short_at: "2026-12-20T09:00:00-06:00"
 social_title: |-
   Plan a Hyper-V
   cold migration
