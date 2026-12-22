@@ -14,5 +14,5 @@ Jekyll::Hooks.register :site, :post_read do |site|
     {% endif %}
   LIQUID
   post = site.layouts.fetch('post')
-  post.content.sub!('{{ content }}', '{% include field-notes.html %}{% include youtube-short.html %}{{ content }}{% include next-guide.html %}')
+  post.content.sub!('{{ content }}', '{% include field-notes.html %}{{ content }}{% include youtube-short.html %}{% include next-guide.html %}')
 end
