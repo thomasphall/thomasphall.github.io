@@ -7,6 +7,8 @@ last_modified_at: 2026-12-22 13:00:00 -0600
 categories: [OpenShift, Automation]
 tags: [openshift, automation, mcp]
 permalink: /posts/red-hat-ai-3-6-returns-agent/
+youtube_short: "6MtO7oYw6lQ"
+youtube_short_at: "2026-12-22T09:00:00-06:00"
 social_label: Red Hat AI 3.6
 social_title: |-
   Designing a

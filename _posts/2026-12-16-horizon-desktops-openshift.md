@@ -5,6 +5,8 @@ date: 2026-12-16 09:00:00 -0600
 categories: [OpenShift, Virtualization]
 tags: [openshift, openshift-virtualization, migration, omnissa, horizon]
 permalink: /posts/horizon-desktops-openshift/
+youtube_short: "pjLFgeenckY"
+youtube_short_at: "2026-12-28T09:00:00-06:00"
 mermaid: true
 social_title: |-
   Where will Horizon

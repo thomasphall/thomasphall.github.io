@@ -6,6 +6,8 @@ date: 2026-12-02 07:00:00 -0600
 categories: [OpenShift, Virtualization]
 tags: [openshift, openshift-virtualization, acm, gitops, migration, mtv]
 permalink: /posts/acm-217-cross-cluster-vm-live-migration/
+youtube_short: "bqg3pyH2xEg"
+youtube_short_at: "2026-12-27T09:00:00-06:00"
 ---
 
 > Personal site note. These views are my own and do not necessarily represent Red Hat.

@@ -7,6 +7,8 @@ date: 2026-12-14 10:19:00 -0600
 categories: [OpenShift, Virtualization]
 tags: [openshift, openshift-virtualization, homelab]
 permalink: /posts/openshift-virtualization-on-mac/
+youtube_short: "Iams-36GUDs"
+youtube_short_at: "2026-12-19T09:00:00-06:00"
 social_label: OpenShift Virtualization
 social_title: |-
   Run OpenShift Virtualization

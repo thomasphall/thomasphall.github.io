@@ -6,6 +6,8 @@ date: 2026-12-03 12:40:00 -0600
 categories: [OpenShift, Security]
 tags: [openshift, security, networking, migration, supply-chain]
 permalink: /posts/openshift-post-quantum-rsa-migration/
+youtube_short: "a_akg0wyCEk"
+youtube_short_at: "2026-12-25T09:00:00-06:00"
 ---
 
 > Personal site note. These views are my own and do not necessarily represent Red Hat.
