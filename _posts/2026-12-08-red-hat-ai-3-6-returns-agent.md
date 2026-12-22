@@ -3,6 +3,7 @@ title: "Designing a Returns Agent with Red Hat AI 3.6"
 description: >-
   Follow a damaged shipment through a returns workflow to see how Red Hat AI 3.6 handles tool access, where refund approval belongs, and how to measure cost.
 date: 2026-12-08 08:00:00 -0600
+last_modified_at: 2026-12-22 13:00:00 -0600
 categories: [OpenShift, Automation]
 tags: [openshift, automation, mcp]
 permalink: /posts/red-hat-ai-3-6-returns-agent/
@@ -23,9 +24,10 @@ have it put a draft return in front of the clerk. Issuing a refund is a
 separate decision.
 
 In her December 8 article, Jennifer Vargas points out that a single
-agent task can call several models and business systems. Red Hat expects
-to release Red Hat AI 3.6 later in December, with new controls over both
-kinds of calls. The returns desk is where I'd put those controls to the test.
+agent task can call several models and business systems. Red Hat OpenShift
+AI 3.6 [reached general availability on December 16, 2026](https://access.redhat.com/support/policy/updates/openshift_operators).
+At the returns desk, I'd start by deciding which calls the agent can make
+on its own and which require a clerk.
 [Red Hat's overview of enterprise agents and AI 3.6][announcement]
 
 ## Give the agent a draft to produce
@@ -40,11 +42,12 @@ customer for it.
 
 That job needs three tools. One reads orders in the signed-in customer's
 account, one retrieves the return terms effective on the purchase date, and
-one saves a draft. Red Hat lists the Model Context Protocol (MCP) gateway
-and MCP server lifecycle management for general availability in 3.6. The
-gateway can check identity and validate tool calls routed through it. Lifecycle
-management gives the platform team an owner and version to track when the
-returns team changes a tool. [Red Hat AI 3.6 overview][announcement]
+one saves a draft. I'd use the generally available Model Context Protocol
+(MCP) Lifecycle Operator to deploy and maintain those servers. The
+[3.6 release notes](https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.6/whats_new-red_hat_openshift_ai_3_6_release_notes) flag automatic registration
+with the separately installed MCP gateway through `spec.gateway` as
+**Technology Preview**. I'd test that integration with synthetic orders
+and keep the approval workflow independent of it.
 
 I'd make the order service check the customer's identity against the order
 on every lookup. A valid call to an allowed tool can still ask for the wrong
@@ -60,8 +63,9 @@ label visible in the corner. If a clerk can inspect the image in the case
 system, the model can prepare the draft from the order line and the clerk's
 damage assessment. That keeps the address on the label out of the prompt.
 
-For model access, 3.6 lists external provider registration in
-Model-as-a-Service for general availability. A platform team could register
+OpenShift AI 3.6 supports routing requests to external providers through
+Models-as-a-Service. The dashboard for managing those registrations is
+still a **Technology Preview**. A platform team could register
 a hosted model alongside its own and set access and rate limits at the
 shared gateway. I'd give the returns application access only to a model
 approved for its case data. OpenShell, the agent runtime that can restrict
@@ -98,6 +102,7 @@ on the draft.
 
 - [What I'd Let an AI Agent Touch on OpenShift 5](/posts/openshift-5-lightspeed-agent-access/)
 - [What's New in Red Hat OpenShift AI 3.5](/posts/openshift-ai-3-5-features/)
+- [What's New in Red Hat OpenShift AI 3.6](/posts/openshift-ai-3-6-features/)
 - [Cut Token Spend with a Governed Inference Gateway](/posts/enmaas-open-source-inference-gateway/)
 
 ## Further reading

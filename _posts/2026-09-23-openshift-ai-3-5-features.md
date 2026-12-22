@@ -220,6 +220,7 @@ you re-validate the OpenShift and GPU Operator versions.
 
 ## Related posts
 
+- [What's New in Red Hat OpenShift AI 3.6](/posts/openshift-ai-3-6-features/)
 - [Cut Token Spend with a Governed Inference Gateway](/posts/enmaas-open-source-inference-gateway/)
 - [Confidential AI on OpenShift: TEEs, GPUs, and Trustee](/posts/confidential-ai-openshift-trustee-nras/)
 - [OpenShift Virtualization 4.22 on NVIDIA HGX](/posts/openshift-virtualization-nvidia-hgx/)

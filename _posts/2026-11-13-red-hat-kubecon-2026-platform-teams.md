@@ -4,6 +4,7 @@ description: >-
   Red Hat's KubeCon 2026 news explained for platform teams: OpenShift 5,
   KubeVirt, AI, Linux, developer tools, and what is ready to evaluate versus still coming.
 date: 2026-11-13 08:00:00 -0600
+last_modified_at: 2026-12-22 13:00:00 -0600
 categories: [OpenShift, Security]
 tags: [openshift, openshift-virtualization, security, automation, lightwell]
 permalink: /posts/red-hat-kubecon-2026-platform-teams/
@@ -15,8 +16,8 @@ social_subtitle: OpenShift · Virtualization · AI · Security
 ---
 
 > Personal site note: views expressed here are my own and do not necessarily
-> represent Red Hat or any other organization. Availability below reflects
-> the linked announcements as reviewed on November 13, 2026.
+> represent Red Hat or any other organization. This post covers announcements I reviewed on November 13, 2026.
+> I updated the Developer Hub and RHEL release dates on December 22.
 {: .prompt-info }
 
 Red Hat's KubeCon + CloudNativeCon North America 2026 news gives platform
@@ -92,20 +93,19 @@ maintained templates, and useful documentation gives the agent
 something dependable to work from. An outdated catalog carries its
 existing problems into faster workflows.
 
-Availability needs care here. Although the announcement's short summary
-uses general-availability wording, its dedicated availability section
-says 2.1 is expected later in November. The agent-friendly CLI is a
-community preview, and Deep Context Awareness is a developer preview.
-Confirm the release and individual feature status before committing a
-production dependency.
+Red Hat lists [November 10, 2026 as the general availability date for
+Developer Hub 2.1](https://access.redhat.com/support/policy/updates/openshift_operators). The agent-friendly CLI
+was announced as a community preview and Deep Context Awareness as a
+developer preview. I'd check their individual support status before
+building either into a production workflow.
 
 My first test would be one service template, one permission boundary,
 and one auditable workflow from request to deployment.
 
 ## RHEL 10.3 and 9.9: plan the security evaluation
 
-Red Hat [announced upcoming Red Hat Enterprise Linux (RHEL) 10.3 and 9.9](https://www.redhat.com/en/about/press-releases/red-hat-strengthens-hybrid-cloud-foundations-against-ai-driven-threats-latest-versions-red-hat-enterprise-linux),
-with availability planned for the coming weeks. The announcement
+Red Hat [released RHEL 10.3 and 9.9 on November 11, 2026](https://www.redhat.com/en/blog/introducing-red-hat-enterprise-linux-103-and-99).
+The [announcement](https://www.redhat.com/en/about/press-releases/red-hat-strengthens-hybrid-cloud-foundations-against-ai-driven-threats-latest-versions-red-hat-enterprise-linux)
 highlights sealed images in RHEL 10.3 image mode, governed host
 investigation through an MCP server, and further post-quantum support.
 The self-managed command-line assistant option is a developer preview.
@@ -207,4 +207,4 @@ turns a conference roundup into decisions a platform team can defend.
 ## Further reading
 
 - [Red Hat KubeCon North America 2026 Book of News](https://www.redhat.com/en/about/red-hat-kubecon-newsroom) — the complete collection, including customer stories, ROSA coverage, EnMaaS, IdeaBot, and additional security commentary.
-- [OpenShift Container Platform 5.0 release notes](https://docs.redhat.com/en/documentation/openshift_container_platform/5.0/html/release_notes/ocp-5-0-release-notes) — use release-level documentation when planning a deployment.
+- [OpenShift Container Platform 5.0 documentation](https://docs.redhat.com/en/documentation/openshift_container_platform/5.0) — see **What’s new → About this release** for deployment planning.

@@ -167,6 +167,7 @@ model when it is the easy path.
 ## Related posts
 
 - [What's New in Red Hat OpenShift AI 3.5][rhai35]
+- [What's New in Red Hat OpenShift AI 3.6](/posts/openshift-ai-3-6-features/)
 - [Will a Shared KV Cache Help Your AI Workload?][kvcache]
 - [Designing a Returns Agent with Red Hat AI 3.6][returns]
 - [What I'd Let an AI Agent Touch on OpenShift 5][agent-access]
