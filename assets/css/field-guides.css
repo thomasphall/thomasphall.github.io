@@ -47,8 +47,19 @@ main a.th-tile:hover, main a.th-tile:focus-visible { border-color:#df3c41; color
 @media(max-width:360px) { .th-grid { grid-template-columns:1fr } }
 
 .yt-short {
-  margin: 0 0 1.5rem;
-  max-width: min(100%, 360px);
+  margin: 2rem 0 1.25rem;
+  max-width: min(100%, 280px);
+}
+.yt-short-heading {
+  font-size: 1.15rem;
+  font-weight: 700;
+  letter-spacing: -.02em;
+  margin: 0 0 .75rem;
+}
+@media (min-width: 768px) {
+  .yt-short {
+    max-width: 240px;
+  }
 }
 .yt-short-frame {
   position: relative;
