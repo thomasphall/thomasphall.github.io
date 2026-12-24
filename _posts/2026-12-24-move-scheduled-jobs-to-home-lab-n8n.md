@@ -8,6 +8,7 @@ categories: [Homelab, Automation]
 tags: [homelab, n8n, automation, local-llm, scheduling, observability]
 date: 2026-12-24 00:00:00 -0600
 permalink: /posts/move-scheduled-jobs-to-home-lab-n8n/
+short: false
 social_title: |-
   Move the schedule home.
   Don't run it twice.

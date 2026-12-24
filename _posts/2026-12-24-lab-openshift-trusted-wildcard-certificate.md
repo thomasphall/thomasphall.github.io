@@ -8,6 +8,7 @@ categories: [Homelab, OpenShift]
 tags: [homelab, openshift, single-node-openshift, tls, cert-manager, dns]
 date: 2026-12-24 00:00:00 -0600
 permalink: /posts/lab-openshift-trusted-wildcard-certificate/
+short: false
 social_title: |-
   Private cluster,
   trusted certificate
