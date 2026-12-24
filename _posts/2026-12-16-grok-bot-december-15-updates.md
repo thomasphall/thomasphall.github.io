@@ -1,5 +1,5 @@
 ---
-title: "What's New in Grok Bot, December 15: From the Apple Watch to Team Bot Spend Caps"
+title: "Grok Bot’s December 15 Updates — What Matters for Users and IT Admins"
 description: >-
   A practitioner's read of Matt Palmer's December 15 Grok Bot roundup: Point
   and Chat, Pages comments, finance and shopping tools, phone calls, flight
@@ -16,9 +16,7 @@ social_label: Grok Bot updates
 social_subtitle: Watch · Point and Chat · Team Bots
 ---
 
-> I work at Red Hat. This is my personal perspective, and it is not a
-> sponsored post. This is a summary and commentary on someone else's video,
-> not a hands-on review.
+> Personal site note. These views are my own and do not necessarily represent Red Hat. I work at Red Hat. This is an unsponsored summary of Matt Palmer’s video with my commentary. It isn’t a hands-on review.
 {: .prompt-info }
 
 The Grok Bot team puts out a recurring roundup of what shipped, and Matt signs off this one with "I'll catch you next week."
@@ -46,11 +44,11 @@ complex interfaces, such as Adobe Premiere Pro or audio tools, by asking
 what a control does. His framing is the part I liked: "Grok Bot doesn't just
 do work for you, it can help you learn" (about 1:18). That matches how I
 think assistants earn their keep. Explaining the tool in front of you is
-often worth more than doing the click for you.
+often worth more than clicking the button for you.
 
 **Reply ideas and Tesla voice.** On iPhone, suggested replies now appear
 above the keyboard. Voice conversations with Grok Bot in a Tesla are
-described as improved. Both are polish rather than new capability.
+described as improved. Both improvements refine existing features.
 
 ## Errands: restaurants, shopping, flights, and calls
 
@@ -64,7 +62,7 @@ remembering, and you still decide.
 check out once. Matt's example is buying audio gear and mounting hardware
 from several suppliers without repeating the checkout flow each time.
 
-**Flights.** When booking flights, Grok Bot now shows bag and cancellation
+**Flights.** When booking flights, Grok Bot now shows baggage and cancellation
 fees in your local currency, and you can cancel a flight from Grok Bot.
 
 **Phone calls.** Outbound phone calls are now supported in Canada and the UK.
@@ -75,7 +73,7 @@ called, and notes that Grok Bot asks you to confirm calls.
 The common thread is that the bot is getting closer to actions that cost
 money or reach other people. My standing advice for any agent that books,
 buys, calls, or cancels is the same one I give for automation in general:
-keep a human approval on anything that is hard to undo, and check the
+require human approval for anything that is hard to undo, and check the
 confirmation rather than trusting the bot's summary of it.
 
 ## Money, mail, and Pages
@@ -98,7 +96,7 @@ rough estimate in the video, not a figure I verified.
 
 **Connectors.** Expo and Orion Sleep now have official connectors.
 
-**X livestreams.** From Grok Bot you can moderate live chat, get details
+**X livestreams.** From Grok Bot, you can moderate live chat, get details
 about a stream, and change the livestream title.
 
 ## Team Bots: the part admins should read
@@ -138,10 +136,8 @@ source.
 4. **For teams, start with ownership and spend caps.** Visibility per bot
    and a handoff path matter more than any single feature on this list.
 
-I cover how I split my own personal admin across bots in [One Bot per
+I cover how I split my personal administrative tasks across bots in [One Bot per
 Domain](/posts/grok-bot-personal-life/).
-
-*Views expressed here are my own and do not necessarily represent Red Hat.*
 
 ## Sources
 
