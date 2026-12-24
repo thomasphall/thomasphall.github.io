@@ -487,7 +487,7 @@ so the disk-name change is a lesson you have already had.
 - [Hard Partitioning with Oracle Linux KVM (July 2024)](https://www.oracle.com/a/ocom/docs/linux/ol-kvm-hard-partitioning.pdf)
 - [Introduction to Oracle Data Guard (19c)](https://docs.oracle.com/en/database/oracle/oracle-database/19/sbydb/introduction-to-oracle-data-guard-concepts.html)
 - [About OpenShift Virtualization (OpenShift 4.22)](https://docs.redhat.com/en/documentation/openshift_container_platform/4.22/html/virtualization/about)
-- [Managing VMs (OpenShift 4.22)](https://docs.redhat.com/en/documentation/openshift_container_platform/4.22/html/virtualization/managing-vms)
+- [OpenShift Virtualization 4.22 documentation](https://docs.redhat.com/en/documentation/red_hat_openshift_virtualization/4.22)
 - [Live migration (OpenShift 4.22)](https://docs.redhat.com/en/documentation/openshift_container_platform/4.22/html/virtualization/live-migration)
 - [Using CPU Manager (OpenShift 4.22)](https://docs.redhat.com/en/documentation/openshift_container_platform/4.22/html/scalability_and_performance/using-cpu-manager)
 - [Provisioning low-latency workloads (OpenShift 4.22)](https://docs.redhat.com/en/documentation/openshift_container_platform/4.22/html/scalability_and_performance/cnf-provisioning-low-latency-workloads)

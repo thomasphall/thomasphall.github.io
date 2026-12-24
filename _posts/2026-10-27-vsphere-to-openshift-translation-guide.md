@@ -139,7 +139,7 @@ so a `Deployment` and a VM do not spend the same quota. A cluster-scoped
 AAQ quota, `ApplicationAwareClusterResourceQuota`, can cap several
 namespaces once the operator is configured to allow it. Unused quota still
 does not move from one namespace to another. Confirm the method in the
-[4.22 managing VMs chapter](https://docs.redhat.com/en/documentation/openshift_container_platform/4.22/html/virtualization/managing-vms)
+[OpenShift Virtualization 4.22 guide to the AAQ Operator](https://docs.redhat.com/en/documentation/red_hat_openshift_virtualization/4.22/configure-virt_about_aaq_operator)
 before you standardize it.
 
 CPU `requests` participate in scheduling. Under CPU contention they also
@@ -345,7 +345,7 @@ to identify blockers and choose the VMs for your first wave.
 ## Further reading
 
 - [About OpenShift Virtualization (OpenShift 4.22)](https://docs.redhat.com/en/documentation/openshift_container_platform/4.22/html/virtualization/about)
-- [Managing VMs (OpenShift 4.22)](https://docs.redhat.com/en/documentation/openshift_container_platform/4.22/html/virtualization/managing-vms)
+- [OpenShift Virtualization 4.22 documentation](https://docs.redhat.com/en/documentation/red_hat_openshift_virtualization/4.22)
 - [Live migration (OpenShift 4.22)](https://docs.redhat.com/en/documentation/openshift_container_platform/4.22/html/virtualization/live-migration)
 - [Backup and restore (OpenShift Virtualization 4.22)](https://docs.redhat.com/en/documentation/openshift_container_platform/4.22/html/virtualization/backup-and-restore)
 - [Using RBAC (OpenShift 4.22)](https://docs.redhat.com/en/documentation/openshift_container_platform/4.22/html/authentication_and_authorization/using-rbac)
