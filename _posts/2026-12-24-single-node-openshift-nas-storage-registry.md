@@ -8,6 +8,7 @@ categories: [Homelab, OpenShift]
 tags: [homelab, openshift, single-node-openshift, storage, iscsi, csi, image-registry]
 date: 2026-12-24 00:00:00 -0600
 permalink: /posts/single-node-openshift-nas-storage-registry/
+short: false
 social_title: |-
   Installed is not ready.
   Add storage and a registry
