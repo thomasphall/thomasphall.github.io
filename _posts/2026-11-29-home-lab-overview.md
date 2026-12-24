@@ -148,6 +148,9 @@ that are allowed to be off.
 
 ## Related posts
 
+- [Your Lab Cluster Is Private. Its Certificate Doesn't Have to Be Self-Signed](/posts/lab-openshift-trusted-wildcard-certificate/)
+- [Single-Node OpenShift Is Installed. Now Give It Storage and a Registry](/posts/single-node-openshift-nas-storage-registry/)
+- [Move Scheduled Jobs to the Home Lab Without Running Them Twice](/posts/move-scheduled-jobs-to-home-lab-n8n/)
 - [One Bot per Domain: Running My Personal Life on Grok Bot](/posts/grok-bot-personal-life/)
 - [Tesla Sentry clips to the NAS with a small truck computer](/posts/tesla-sentry-synology-archive/)
 - [Archiving Blink Camera Clips to a NAS](/posts/blink-camera-synology-archive/)
