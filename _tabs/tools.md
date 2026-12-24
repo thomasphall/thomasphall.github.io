@@ -34,3 +34,5 @@ Read the [lab instructions](/posts/openshift-vm-unresponsive-alert/) before appl
 - [CRC metrics configuration (YAML)](/assets/downloads/openshift-vm-unresponsive-alert/crc-kubevirt-metrics.yaml)
 - [Guest alert rule (YAML)](/assets/downloads/openshift-vm-unresponsive-alert/vm-guest-alert.yaml)
 - [Recorded test observations (JSON)](/assets/downloads/openshift-vm-unresponsive-alert/vm-alert-evidence.json)
+
+Prefer to run these offline? The seven calculators are packaged in the [OpenShift architecture calculators repository](https://github.com/thomasphall/openshift-architecture-tools).

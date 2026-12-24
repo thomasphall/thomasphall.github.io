@@ -37,7 +37,6 @@ My topics include VM migration planning, guest availability and the cost of runn
 - [GitHub](https://github.com/thomasphall)
 - [LinkedIn](https://www.linkedin.com/in/thomasphall)
 - [X (@thomasphall_pro)](https://x.com/thomasphall_pro)
-- More at [linktr.ee/thomasphall](https://linktr.ee/thomasphall)
 
 ## Disclaimer
 
