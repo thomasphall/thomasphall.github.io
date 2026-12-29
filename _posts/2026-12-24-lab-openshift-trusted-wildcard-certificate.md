@@ -24,18 +24,13 @@ social_subtitle: Single-node OpenShift · cert-manager · DNS-01
 
 The install finished. The node was Ready, every cluster operator was available, and the console loaded. It also greeted me with a certificate warning, because a fresh OpenShift cluster serves its routes with a certificate signed by its own ingress CA.
 
-Clicking through that warning once is fine. Living with it is not. Every browser, script, and phone app either complains or needs `-k`, and once `-k` becomes a habit, nobody notices when a certificate really is wrong.
+I wanted the browser to verify the console's identity every time I connected. Using `curl -k` would skip the very check I needed to test.
 
 My cluster is a single-node OpenShift install on a small server (6 cores / 12 threads, 32 GB RAM). It is reachable only on the home network and over the VPN. I wanted a certificate that browsers trust anyway, renewed without me, and **no inbound connection from the internet**.
 
 ## Why DNS-01, not HTTP-01
 
-Let's Encrypt has to confirm that I control the domain before it signs anything.
-
-- **HTTP-01** puts a token on a web server and expects Let's Encrypt to fetch it over port 80. That means the cluster has to be reachable from the internet, which is exactly what I don't want.
-- **DNS-01** publishes a TXT record in the domain's DNS zone. The certificate authority checks public DNS, not my cluster. The cluster only needs outbound access to the DNS provider's API and to the ACME server.
-
-So DNS-01 is the path for any cluster that is private on purpose: a lab, an edge site behind a firewall, or a disconnected-ish environment with an outbound proxy.
+I wanted one certificate for `*.apps.sno.lab.example.com`. Let's Encrypt [can't issue a wildcard certificate through HTTP-01](https://letsencrypt.org/docs/challenge-types/). With DNS-01, cert-manager publishes a TXT record in public DNS. Let's Encrypt checks that record, and my cluster stays reachable only over the LAN and VPN.
 
 ## DNS first, or the certificate won't help
 
@@ -50,16 +45,17 @@ dig +short console-openshift-console.apps.sno.lab.example.com @<local-resolver>
 dig +short console-openshift-console.apps.sno.lab.example.com @1.1.1.1
 ```
 
-Both should return the cluster's address. If they disagree, fix DNS first.
+In my lab, both resolvers should return the cluster's ingress address. If you use split DNS, the public answer can differ. Check which resolver the browser actually uses and make sure it points LAN and VPN clients to the router. For DNS-01, the public lookup that matters is the challenge TXT record.
 
 There was a second DNS wrinkle during install. The Assisted Installer checks that `*.apps` resolves, and the public wildcard satisfied the lookup with the wrong address. I made the local resolver authoritative for the cluster's subdomain (`local=/sno.lab.example.com/`) so the check saw the cluster.
 
-## The GitOps-shaped manifests
+## Install cert-manager and issue the wildcard certificate
 
-Install the cert-manager Operator for Red Hat OpenShift from the `redhat-operators` catalog, then create four objects. Names are placeholders.
+Replace the example names and domain with your own.
+
+### 1. Apply the Namespace, OperatorGroup, and Subscription
 
 ```yaml
-# 1. Namespace, OperatorGroup, Subscription
 apiVersion: v1
 kind: Namespace
 metadata:
@@ -79,21 +75,27 @@ metadata:
   namespace: cert-manager-operator
 spec:
   channel: stable-v1
-  installPlanApproval: Manual   # pin upgrades; Automatic is fine for a throwaway lab
+  installPlanApproval: Manual
   name: openshift-cert-manager-operator
   source: redhat-operators
   sourceNamespace: openshift-marketplace
 ```
 
-The DNS API token lives in a Secret that is **created out of band**, never committed. Scope the token to editing DNS records in one zone.
+This example uses `installPlanApproval: Manual`, so [review and approve the InstallPlan](https://olm.operatorframework.io/docs/concepts/crds/subscription/). Wait for the Operator and cert-manager components to be ready.
+
+### 2. Create the DNS token Secret outside Git
+
+For the [Cloudflare example](https://cert-manager.io/docs/configuration/acme/dns01/cloudflare/), grant the token `Zone - DNS - Edit` and `Zone - Zone - Read` permissions for the target zone.
 
 ```bash
 oc create secret generic dns-api-token-secret -n cert-manager \
   --from-literal=api-token="$(cat /path/to/token-file)"
 ```
 
+### 3. Apply the ClusterIssuer and Certificate
+
 ```yaml
-# 2. ClusterIssuer: ACME production, DNS-01, limited to one zone
+# ClusterIssuer: ACME production, DNS-01, limited to one zone
 apiVersion: cert-manager.io/v1
 kind: ClusterIssuer
 metadata:
@@ -116,7 +118,7 @@ spec:
           dnsZones:
             - example.com
 ---
-# 3. Certificate: the wildcard for the apps domain, stored in openshift-ingress
+# Certificate: the wildcard for the apps domain, stored in openshift-ingress
 apiVersion: cert-manager.io/v1
 kind: Certificate
 metadata:
@@ -129,8 +131,21 @@ spec:
     kind: ClusterIssuer
   dnsNames:
     - "*.apps.sno.lab.example.com"
----
-# 4. IngressController: serve that Secret as the router default certificate
+```
+
+Wait for the Certificate to become ready before changing ingress.
+
+```bash
+oc wait certificate/apps-wildcard-tls -n openshift-ingress --for=condition=Ready --timeout=10m
+```
+
+If the wait times out, inspect the `Order` and `Challenge` resources in `openshift-ingress` before continuing. Check the token's permissions and confirm the solver selector matches the domain.
+
+### 4. Update the default IngressController
+
+Once the Certificate is ready, configure the default IngressController to use the new Secret. Then verify the route from a client.
+
+```yaml
 apiVersion: operator.openshift.io/v1
 kind: IngressController
 metadata:
@@ -140,14 +155,6 @@ spec:
   defaultCertificate:
     name: apps-wildcard-tls
 ```
-
-Wait for the certificate before you touch the ingress:
-
-```bash
-oc wait certificate/apps-wildcard-tls -n openshift-ingress --for=condition=Ready --timeout=10m
-```
-
-If the Certificate never becomes Ready, look at the `Challenge` and `Order` objects in `openshift-ingress`. The usual causes are a token without permission on that zone, or a solver selector that doesn't match the domain.
 
 ## Verify like a client, not like an admin
 
@@ -168,19 +175,19 @@ Memory is worth checking on a 32 GB single node. The cert-manager pods used roug
 
 | What you see | Likely cause | What to do |
 | --- | --- | --- |
-| `ERR_SSL_PROTOCOL_ERROR` on one client, fine on another | Public DNS sends the name to a different host | Add specific records for `api`, `api-int` and `*.apps` of the cluster; compare resolvers |
+| `ERR_SSL_PROTOCOL_ERROR` on one client, fine on another | Public DNS sends the name to a different host | Check which resolver the client uses and correct the route address there |
 | Certificate stuck not Ready | DNS-01 challenge failing | Inspect `Challenge`/`Order`; check token scope and `dnsZones` selector |
-| Works today, warning in 90 days | Renewal never tested | Watch the Certificate's renewal time; alert before expiry |
+| The browser warns again when the certificate expires. | Renewal never tested | Watch the Certificate's renewal time; alert before expiry |
 | `oc login` still warns | API server certificate is separate | The `*.apps` wildcard does not cover `api.<cluster>`; trust the cluster CA or configure a named API certificate separately |
 | Trusted certificate, but the route is now public | Someone exposed the apps domain | A trusted certificate doesn't publish anything. Keep the cluster off tunnels and port forwards unless you mean to |
 
 One more thing from the same morning: my node load average went above 200, the API server restarted on liveness checks, and some operator pods crash looped. It looked alarming while I was waiting on the certificate, but cert-manager wasn't the cause. OpenShift Virtualization was being reinstalled at the same time, and boot image imports on a 6-core node are heavy. **On a small single node, do one heavy day-2 change at a time**, or you will debug the wrong component.
 
-## Path A vs Path B
+## Trust the cluster CA or use a public wildcard certificate?
 
 **Path A: trust the cluster's own ingress CA on every client.** No external dependency, works fully offline, and it's the right answer for a disconnected site. The cost is distributing the CA to every laptop, phone, and script, and repeating that whenever the CA rotates.
 
-**Path B: a publicly trusted wildcard via DNS-01.** Every client already trusts it, and renewal is automatic. The cost is a DNS provider API token on the cluster, outbound internet access for the challenge, and public certificate transparency logs that list your hostnames.
+**Path B: a publicly trusted wildcard via DNS-01.** Browsers that trust the issuing CA can verify the routes. Automatic renewal depends on the DNS API token and outbound access to the DNS provider and ACME server. Certificate transparency logs expose the wildcard name on this certificate. They don't enumerate every route it covers.
 
 For a home lab or a connected edge site where people and phones come and go, I pick Path B. For a truly disconnected site, Path A is the only honest option. Either way, keep the cluster private; the certificate choice doesn't change who can reach it.
 

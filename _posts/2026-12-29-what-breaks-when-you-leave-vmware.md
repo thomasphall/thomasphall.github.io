@@ -15,7 +15,7 @@ social_subtitle: MTV · Rollback · Cutover windows
 
 I hear some version of that in almost every VMware exit conversation. Copying the disks usually works. The Migration Toolkit for Virtualization (MTV) moves the VM, the plan turns green, and the VM boots on OpenShift Virtualization.
 
-**What breaks is everything the old platform was quietly doing for you.** These are the six I'd check before calling a migration wave done. Each one has its own post this year if you want the details.
+A green migration plan tells me the VM moved. Before I sign off on the wave, I want answers to six questions. I've linked the full walkthrough for each one below.
 
 > Personal site note. These views are my own and do not necessarily represent Red Hat.
 {: .prompt-info }
@@ -30,9 +30,7 @@ MTV needs a way in during conversion, and the guest needs its own way in on ever
 
 ## 2. The outage clock starts earlier than you think
 
-With a VMware warm migration, MTV copies disks while the source runs, and cutover only moves what's left. Teams get used to that.
-
-Hyper-V in MTV 5 is cold migration. The source has to be off before the copy starts, so the whole transfer sits inside the outage window. Do the math with the slower rate you saw in testing, and include the time it takes to recover if things go wrong. If the recovery plan doesn't fit the window, I'd decline the window.
+If your exit plan also includes Hyper-V, give those VMs a separate outage estimate. With a warm VMware migration, most of the copy happens while the source is running. With a cold Hyper-V migration, the source is already off when the copy starts. Use the slower transfer rate you measured in testing and leave time for recovery. If the window can't accommodate both the copy and recovery, ask for more time.
 
 [Hyper-V to OpenShift Virtualization: Planning Your First Cold Migration](/posts/hyper-v-openshift-cold-migration/)
 
@@ -56,7 +54,7 @@ I'd convert to RHEL on vSphere first, run the application through a full busines
 
 The source disks are intact, so rollback feels covered. Then the new VM accepts an order.
 
-If that order exists only on the new VM, powering the old one back on brings back an earlier version of the business. **Decide when you can still roll back by restarting the source, and what has to happen to new data after that point.**
+If the new VM is the only place that order exists, the old VM won't show it when you restart it. Before cutover, decide who will recover or replay any orders written after the switch.
 
 [Roll Back After Migrating to OpenShift Virtualization](/posts/vmware-to-openshift-migration-rollback/)
 
@@ -75,7 +73,7 @@ If an incremental round is still running or you can't estimate the remaining dat
 - [ ] Desktops have their own plan and date.
 - [ ] Only one major change per VM per window.
 - [ ] There's a written point after which rollback means data recovery, not just a restart.
-- [ ] The remaining data at cutover is estimated and fits the window.
+- [ ] We've estimated how much data remains and confirmed we can copy it in the time left after shutdown, conversion, boot, and application checks.
 
 ## Related posts
 

@@ -22,7 +22,7 @@ social_subtitle: n8n · One scheduler · Alert on change
 > anything that maps my house.
 {: .prompt-info }
 
-Some of my recurring checks ran in a cloud assistant: an hourly stock check, a daily listing check, small lookups. Each run spent usage on work that is really "fetch a page, compare it to last time, maybe send a message." My always-on hub (10 cores, 16 GB RAM) already runs n8n and the scheduled jobs for the rest of the lab, so it can do that work for free.
+Some of my recurring checks ran in a cloud assistant: an hourly stock check, a daily listing check, small lookups. Each run used part of my cloud allowance just to fetch a page, compare it with the last result, and maybe send a message. My always-on hub (10 cores, 16 GB RAM) already runs n8n and the lab's other scheduled jobs. The hub can run those checks without using more of that allowance.
 
 The move itself is easy. The mistakes are easy too, and most of them come from the cutover, not from the workflow.
 
@@ -32,15 +32,15 @@ When you move a scheduled job, there is a window where the old scheduler and the
 
 So the rule I wrote down for these moves is blunt: **use one scheduler per watch, never both.** That applies whether the old scheduler is a cloud routine, a `launchd` job on the hub, or a cron entry on another machine.
 
-The safe order:
+Here's how I make the switch.
 
-1. Build the new workflow and leave it **inactive**.
-2. Run it by hand with the Manual Trigger and compare its result with the old job's last result.
-3. Let it run on its schedule for a day or two, still comparing, if the result matters.
-4. Pause the old scheduler.
-5. Activate the new one.
+1. Build the new workflow and leave it unpublished. Disconnect any nodes that send notifications, write data, or place orders.
+2. Run the check with the Manual Trigger. Compare the result with the old job's output for the same input.
+3. If you want a day or two of comparisons, repeat the manual check. Keep the old scheduler in charge during that time.
+4. Pause the old schedule and let any run in progress finish.
+5. Reconnect the action nodes, [publish the new workflow](https://docs.n8n.io/integrations/builtin/core-nodes/n8n-nodes-base.scheduletrigger/), and check the first scheduled run in the execution history.
 
-Steps 4 and 5 in that order. A short gap with no check is better than two schedulers sending two alerts, or worse, taking two actions.
+I'd rather miss one check during the handoff than place the same order twice.
 
 ## Keep the check deterministic
 
@@ -52,7 +52,7 @@ Schedule Trigger ─┐
 Manual Trigger  ─┘
 ```
 
-The Manual Trigger matters. It lets me test the whole path without waiting for the schedule, and it runs the same nodes the schedule does.
+The Manual Trigger lets me test the same fetch and evaluation nodes the schedule uses, with the notification node disconnected.
 
 The Evaluate node decides, and it decides with code. Here is the shape of that decision, with the details generalized:
 
@@ -85,11 +85,13 @@ if (!item) {
 return [{ json: out }];
 ```
 
-Three behaviors in there are worth copying:
+A manual test tells me whether the decision logic works for that input. To check that the [error counter survives between runs](https://docs.n8n.io/code/cookbook/builtin/get-workflow-static-data/), I use a separate, published test workflow with a trigger, sample data, and no live actions. I feed it several failures in a row, then a successful response to confirm the counter resets.
+
+Three behaviors are worth copying.
 
 - **A failed fetch is never reported as the bad state.** If the source didn't answer, the workflow says the check failed. It does not say the item is missing, out of stock, or closed. One unofficial endpoint changing its format should not page me about a problem that doesn't exist.
-- **Alert only on change, and don't repeat forever.** A condition that stays true sends a reminder at most every few hours, or once per distinct problem. Silence means nothing changed.
-- **Wait for repeated failures before warning.** One timeout is noise. Several in a row is worth a message.
+- **Alert only on change, and don't repeat forever.** A condition that stays true sends a reminder at most every few hours, or once per distinct problem.
+- **Wait for repeated failures before warning.** One timeout is noise. Several in a row are worth a message.
 
 State between runs lives in workflow static data. That's simple, and it has a catch: it belongs to that workflow on that n8n instance. If you export and re-import the workflow somewhere else, expect the counters to start over, and expect one fresh alert.
 
@@ -122,14 +124,14 @@ grep -rniE 'token|password|secret|api[_-]?key' ./workflows/ && echo "review befo
 
 | Failure | What happens | Guard |
 | --- | --- | --- |
-| Old and new scheduler both active | Duplicate alerts or duplicate actions | Pause the old one before activating the new one |
+| Both schedulers are active. | Duplicate alerts or duplicate actions | Pause the old job before publishing the new workflow |
 | Source endpoint changes format | Parser finds nothing | Treat "not found in response" as a failed check, not as the bad state |
 | Hub reboots or n8n restarts | Missed runs during downtime | Know which jobs tolerate a missed run; check execution history after restarts |
 | Notification path broken | Check runs, nobody hears | Send an occasional test notification through the same path |
 | Workflow imported elsewhere | Static data reset | Expect counters to restart and possibly one repeat alert |
 | Model host unavailable | Summary missing | Never block the alert on the summary |
 
-## Path A vs Path B
+## Which checks should stay in the cloud?
 
 **Path A: keep scheduled checks in the cloud assistant.** No local dependency, and it keeps running if the house loses power or the hub is down. The cost is usage on every run, including the runs where nothing changed.
 
@@ -139,7 +141,7 @@ I use Path B for routine checks with simple logic, and I'd keep Path A for anyth
 
 ## Solutions architect takeaway
 
-1. **Cut over schedulers the way you cut over workloads:** run the new one in shadow, stop the old one, then start the new one.
+1. Test the new check with its actions disconnected. Pause the old job before you publish the new one.
 2. **Separate "the check failed" from "the thing failed."** Monitoring that confuses the two trains people to ignore it.
 3. **Use models for judgment and wording, code for decisions** that must be repeatable.
 4. **Treat workflow JSON as config**, review it for secrets, and keep it with the rest of the lab's configuration.

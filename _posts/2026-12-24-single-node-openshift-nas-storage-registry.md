@@ -1,9 +1,9 @@
 ---
 title: "Single-Node OpenShift Is Installed. Now Give It Storage and a Registry"
 description: >-
-  Day-2 on a small single-node OpenShift lab: persistent volumes from a NAS over
-  iSCSI, snapshots that actually become ready, and an internal registry on a
-  ReadWriteOnce volume, with the failures I hit along the way.
+  Here's how I used iSCSI to provision persistent volumes from my NAS,
+  fixed a stuck snapshot, and brought up the internal image registry
+  on a single-node OpenShift cluster.
 categories: [Homelab, OpenShift]
 tags: [homelab, openshift, single-node-openshift, storage, iscsi, csi, image-registry]
 date: 2026-12-24 00:00:00 -0600
@@ -30,7 +30,7 @@ On bare metal, the internal image registry starts as `Removed`. Without a storag
 
 I wanted the cluster's volumes to live on the NAS rather than carve up the node's only SSD, and I wanted the same storage to work for virtual machines later.
 
-- **Block beats a filesystem for VM disks.** With iSCSI, each PVC becomes a thin LUN on the NAS, exported as its own target and attached to the node as a block device. A block-mode PVC can go straight to a VM with no filesystem layer in between.
+- I chose block volumes for VM disks so the guest could use the device directly, without an extra filesystem layer on the host. In my setup, the NAS exports each thinly provisioned LUN through its own iSCSI target.
 - **Snapshots, clones and expansion** are what OpenShift Virtualization expects from a storage class. The NAS supports LUN snapshots.
 - **The link is the ceiling.** The NAS and the server both connect at 1 GbE, so don't expect more throughput than that link gives.
 
@@ -79,13 +79,13 @@ oc debug node/<node> -- chroot /host systemctl is-active iscsid
 sourceVolumeMode is required once set
 ```
 
-Upgrading the sidecar to a current release, and giving it `patch` on `volumesnapshotcontents`, fixed it. The lesson generalizes: **CSI sidecars have their own Kubernetes version requirements.** When a snapshot or resize hangs, check the sidecar versions before blaming the storage.
+I upgraded the snapshotter sidecar and granted it the `patch` verb on `volumesnapshotcontents`. The snapshot then became ready. **CSI sidecars have their own Kubernetes version requirements.** When a snapshot or resize hangs, check the sidecar versions before blaming the storage.
 
 The driver's credentials for the NAS are in a Secret created out of band, with a NAS account used only by the driver. Not in Git.
 
 ## Prove storage with more than "Bound"
 
-A PVC that says `Bound` tells you the provisioner answered. It doesn't tell you the volume works. My test namespace exercised each operation I care about:
+A `Bound` PVC tells me the claim has a volume. I still need to prove I can write data, read it back, and restore it from a snapshot. My test namespace exercised each operation I care about:
 
 | Test | What I checked | Result in my lab |
 | --- | --- | --- |
@@ -131,7 +131,7 @@ spec:
   defaultRoute: true
 ```
 
-**`Recreate` is not optional on a ReadWriteOnce volume.** The default rolling strategy starts the new registry pod before stopping the old one, and the second pod can't mount a volume that only one node can attach at a time. On a single node with RWO storage, a rolling update of the registry is a stuck rollout waiting to happen.
+I use one registry replica and the `Recreate` rollout strategy because [OpenShift requires both](https://docs.redhat.com/en/documentation/openshift_container_platform/4.22/html/registry/setting-up-and-configuring-the-registry) for registry storage backed by a `ReadWriteOnce` (RWO) volume. [RWO limits read-write mounts](https://kubernetes.io/docs/concepts/storage/persistent-volumes/#access-modes) to one node. Multiple pods on that node can still share the volume. With `Recreate`, the old registry pod stops before its replacement starts, so I plan for a brief interruption.
 
 The first mount took about four minutes. The kubelet logged two `MountVolume.MountDevice failed` events, first a deadline and then "apparently in use by the system" from `mke2fs`, before the mount succeeded. The pod then became Ready with no restarts. If you see those events on a first attach, give it time before you start deleting things.
 
@@ -167,7 +167,7 @@ spec:
 
 ReadWriteOnce is enough on a single node, because live migration needs a second node anyway. Check `status.claimPropertySets` afterwards to see what the importer actually chose.
 
-## Path A vs Path B
+## Local disk or iSCSI from the NAS?
 
 **Path A: local storage on the node's own disk** (for example, a local volume manager). Fewer moving parts, no dependency on another machine, and no network in the data path. The cost is capacity limited to that disk, and volumes that are gone with the node.
 
@@ -178,7 +178,7 @@ I picked Path B because the NAS already holds the lab's bulk data and I want VM 
 ## Solutions architect takeaway
 
 1. **"Installed" is not "ready."** Put storage and the registry on the acceptance checklist, then prove one workload.
-2. **Match the rollout strategy to the access mode.** RWO storage and rolling updates don't mix.
+2. For the OpenShift image registry on RWO storage, use one replica and `Recreate`.
 3. **Check sidecar versions when snapshots hang.** The storage may be fine.
 4. **Know where your images come from.** A driver image loaded by hand onto one node is a rebuild waiting to surprise you.
 5. **Say what the lab is.** One NAS on 1 GbE is a good lab design and a poor production availability story.

@@ -1,11 +1,11 @@
 ---
-title: "More etcd Leader Elections After Upgrading to OpenShift 5. Should You Worry?"
+title: "Seeing More etcd Leader Changes After Upgrading to OpenShift 5?"
 description: "Use PromQL and etcd logs to tell a planned leadership transfer from control plane instability after upgrading to OpenShift 5."
 categories: [OpenShift]
 tags: [openshift, etcd, monitoring, prometheus, troubleshooting]
 permalink: /posts/openshift-5-etcd-leader-changes/
 social_title: |-
-  More etcd elections
+  More etcd leader changes
   after the upgrade?
 social_label: OpenShift Operations
 social_subtitle: OpenShift 5 · etcd · PromQL
@@ -30,7 +30,7 @@ Suppose the panel adds up the increases in `etcd_server_leader_changes_seen_tota
 | control-1 | 37 | 38 | +1 |
 | control-2 | 51 | 52 | +1 |
 
-The [etcd metric](https://etcd.io/docs/v3.6/metrics/) counts how many leader changes **each member has observed since it started**. The members can have different starting values. If all three saw the same handoff at 02:14, adding the observations gives you three.
+Each member [counts the leader changes](https://etcd.io/docs/v3.6/metrics/) it has seen since startup. At 02:14 UTC, all three saw the same handoff. The panel shows **three observations of one event**. The counters alone can't tell us why leadership changed.
 
 I wouldn't divide by three, either. A restart or a missing scrape can leave you with a different set of observations. Keep the member labels and line up the timestamps.
 
@@ -77,13 +77,13 @@ oc logs -n openshift-etcd -l app=etcd -c etcd \
 
 The pod prefix tells you which member wrote each line. Compare timestamps across pods because the combined output can group lines by pod. With a label selector, `--tail=-1` overrides the [default limit of ten lines per pod](https://kubernetes.io/docs/reference/kubectl/generated/kubectl_logs/).
 
-For our example, I'd look for evidence that `control-0` transferred leadership to `control-1`, then started and completed defragmentation on `control-0`. A defrag message on a follower around the same time wouldn't explain the election.
+I'd look for two things in the logs. First, did `control-0` hand leadership to `control-1`? Then, did defragmentation start and finish on `control-0`, the former leader? A defrag message on a follower around the same time wouldn't explain the election.
 
 If the logs have rotated, check retained logs for that window. A healthy Operator this morning can't tell you what happened at 02:14.
 
-### 3. Check what the API experienced
+### 3. Check for API impact
 
-Look at API request latency, timeouts and failed writes over the same interval. Graph `etcd_server_has_leader` by member. A value of `1` means that member sees a leader. It doesn't identify which member is leading. Treat a zero as a member reporting no leader. A gap leaves you without a reading.
+Look at API request latency, timeouts, and failed writes over the same interval. Graph `etcd_server_has_leader` by member. A value of `1` means that member sees a leader. It doesn't identify which member is leading. Treat a zero as a member reporting no leader. A gap leaves you without a reading.
 
 If the changes repeat, I'd put these two [etcd performance metrics](https://etcd.io/docs/v3.6/metrics/) alongside the timeline. Both queries return the 99th percentile in milliseconds.
 
@@ -111,6 +111,6 @@ If the evidence lines up, here's how I'd close the overnight review.
 
 > At 02:14 UTC, all three members observed one leadership transfer from control-0 to control-1. The former leader then completed defragmentation. We saw no further changes through 03:00 UTC and no increase in API errors or latency. Alert thresholds are unchanged.
 
-If the only evidence is three counter increments, I'd leave the cause open. If the counters step up again at 02:18 and 02:21 while the API is timing out, I'd investigate both events. The handoff at 02:14 only accounts for the first change.
+If the only evidence is three counter increments, I'd leave the cause open. If the counters rise again at 02:18 and 02:21 while the API is timing out, I'd investigate both later changes. The planned handoff explains only the 02:14 change.
 
 The dashboard change I'd make after the upgrade is simple. **Show the three members on separate lines and label the panel “Leader changes observed per member.”** The next person on call can see whether those lines moved together.
