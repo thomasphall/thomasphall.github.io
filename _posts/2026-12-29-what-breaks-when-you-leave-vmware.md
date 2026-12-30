@@ -4,6 +4,7 @@ description: "Six things that break after a VMware migration, even when the copy
 categories: [OpenShift, Virtualization]
 tags: [openshift-virtualization, vmware, migration, mtv]
 permalink: /posts/what-breaks-when-you-leave-vmware/
+youtube_short: "0VQCb9DKnsg"
 social_title: |-
   Leaving VMware?
   The copy isn't what breaks.

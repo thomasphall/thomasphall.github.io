@@ -4,6 +4,7 @@ description: "Check VioStor on a Windows VM in OpenShift Virtualization, then us
 categories: [OpenShift, Virtualization]
 tags: [openshift-virtualization, windows, virtio, storage, performance, vmware]
 permalink: /posts/windows-viostor-openshift-virtualization/
+youtube_short: "H6Zw9F1l56M"
 social_title: |-
   Before you blame the SAN,
   check the Windows driver

@@ -4,6 +4,7 @@ description: "Use PromQL and etcd logs to tell a planned leadership transfer fro
 categories: [OpenShift]
 tags: [openshift, etcd, monitoring, prometheus, troubleshooting]
 permalink: /posts/openshift-5-etcd-leader-changes/
+youtube_short: "2QPH3auL7rM"
 social_title: |-
   More etcd leader changes
   after the upgrade?

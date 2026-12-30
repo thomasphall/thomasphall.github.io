@@ -5,6 +5,7 @@ categories: [OpenShift, Virtualization]
 tags: [openshift-virtualization, vmware, migration, mtv, rhel, rocky-linux]
 date: 2026-12-21 00:00:00 -0600
 permalink: /posts/rocky-linux-before-or-after-vmware/
+youtube_short: "qeLbls6Qpcs"
 social_title: |-
   Convert Rocky Linux to RHEL
   before or after migration?

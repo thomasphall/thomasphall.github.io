@@ -5,6 +5,7 @@ categories: [OpenShift, Virtualization]
 tags: [openshift-virtualization, vmware, migration, mtv, rhel, luks]
 date: 2026-12-22 00:00:00 -0600
 permalink: /posts/vmware-luks-unattended-boot/
+youtube_short: "V1oMKGu_9Cg"
 social_title: |-
   Your encrypted VM moved.
   Will it boot unattended?
